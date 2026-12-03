@@ -1,6 +1,6 @@
 [project]
 id = "vk"
-version = "0.8.0"
+version = "0.9.0"
 mach = "^7"
 src = "src"
 work = "out/{target.name}/{profile.name}"
@@ -47,4 +47,4 @@ default = true
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-ref = "branch/dev"
+version = "^10.5.0"

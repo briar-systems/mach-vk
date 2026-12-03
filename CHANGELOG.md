@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
+### Changed
+- vk builds with mach 7. Its manifests take mach 7 keys and the library's output names its suffix. The example states its link axes as lists, picks each entry's key per system, names the gnu environment on linux and names the macOS loader by install name.
+- The bindings are imported by source path (#66).
+- CI and CD are the template CI and CD, which never package the test-only `tests` artifact.
+- std is selected by release, `^10.5.0`, and pinned at std 10.5.0, so the release reproduces from its tag.
+- CI and CD run on mach 7.7.0, the oldest compiler std 10.5.0 accepts.
+
+### Fixed
+- Library archives are no longer all named `-target`, each overwriting the last.
+
 ## [0.8.0] - 2026-09-30
 
 ### Added
