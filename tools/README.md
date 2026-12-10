@@ -84,8 +84,10 @@ plus the loader chain.
    underlying `u32`/`u64` at use sites, with the enumerant values emitted as
    constants in `enums.mach`. Handles (dispatchable and non-dispatchable alike)
    are opaque pointer-sized `def` aliases; structs and unions become `rec`s and
-   `uni`s with C-identical layout; `PFN_*` function pointers become `def`
-   fun-type aliases. `pNext` is always a raw `ptr`, and `const char*` /
+   `uni`s with C-identical layout; `PFN_*` function pointers become
+   `#[convention("platform")]` `def` fun-type aliases, because the
+   implementation calls them by the platform's C convention. Each command slot
+   is typed by its own `PFN_vk*` platform alias in `c.mach`. `pNext` is always a raw `ptr`, and `const char*` /
    `const char* const*` map to `*u8` / `**u8`. The OS-header leaves the platform
    surface extensions touch need no headers and no target gating: `Display*`,
    `wl_surface*`, and `const CAMetalLayer*` are opaque and collapse to `ptr` the
