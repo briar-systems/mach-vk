@@ -1,7 +1,7 @@
 [project]
 id = "example"
 version = "0.1.0"
-mach = "^7"
+mach = "^8"
 src = "src"
 work = "out/{target.name}/{profile.name}"
 
@@ -77,6 +77,7 @@ export  = false
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
 version = "^10.5.0"
+pin = "2f7223e7c4b5ad71385fc4a26095371c84450762"
 
 # the bindings from this checkout, so the example always drives the tree it ships with
 [dep.vk]

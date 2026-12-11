@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
+### Changed
+- **Breaking: requires mach 8 and builds against std 10.9.0** (briar-systems/mach#5311). `[project].mach` moves from `^7` to `^8` in the library and the demo, and the std pin lives in `mach.toml` as `pin`, where it was a `dep/std` gitlink. `.gitmodules` is gone and `dep/` is ignored, so `mach dep pull .` realizes it.
+- **Breaking: every function type Vulkan implements or calls is called by the platform's C convention.** mach 8 calls a function type with no `#[convention]` by mach's own convention. Each `vk.c` pointer is now typed by a generated `#[convention("platform")]` alias carrying its Khronos name (`vkCreateInstance: PFN_vkCreateInstance`). `GetInstanceProcAddr`, `GetDeviceProcAddr` and the PFN callback aliases (`AllocationFunction`, `DebugUtilsMessengerCallbackEXT` and the rest) are marked platform. A mach function named where one is expected is converted to it. An address cast to one of them must come from C, and a pointer stored in a `fun(...)` of the consumer's own must use the alias.
+
 ## [0.9.0] - 2026-12-03
 
 ### Changed

@@ -654,7 +654,9 @@ HEADER_C = """\
 #
 # one pub var function pointer per core command, nil until a resolver fills it,
 # carrying the C name and a C-faithful signature. a command the running
-# implementation does not export stays nil; the same contract as in C.
+# implementation does not export stays nil; the same contract as in C. each
+# pointer's type is the khronos PFN_vk* alias, called by the platform's C
+# convention.
 #
 # resolution walks the standard chain: load_global resolves the instanceless
 # global commands through the caller's bootstrap vkGetInstanceProcAddr,
@@ -711,7 +713,8 @@ def gen_enums(model):
 def gen_structs(model):
     out = [HEADER_STRUCTS, "use vk.types;", ""]
     for fn in model.fns:
-        out.append("# the PFN_vk{} callback signature".format(fn.name))
+        out.append("# the PFN_vk{} callback signature, called by the platform's C convention".format(fn.name))
+        out.append('#[convention("platform")]')
         out.append("pub def {}: {};".format(fn.name, fn.sig))
     out.append("")
     for r in model.records:
@@ -735,21 +738,31 @@ def fun_type(cmd):
     return "fun({})".format(args) + (" " + cmd.ret if cmd.ret else "")
 
 
+def pfn_type(cmd):
+    # the khronos name of a command's function pointer type
+    return "PFN_" + cmd.name
+
+
 def gen_c(model):
     out = [HEADER_C, "use vk.types;", "use vk.structs;", ""]
     out.append("# resolves a command name against an instance (nil for the global commands),")
     out.append("# returning the entry point or nil. mirrors PFN_vkGetInstanceProcAddr; the")
     out.append("# bootstrap the caller provides")
+    out.append('#[convention("platform")]')
     out.append("pub def GetInstanceProcAddr: fun(ptr, *u8) ptr;")
     out.append("")
     out.append("# resolves a command name against a device, returning the entry point or nil.")
     out.append("# mirrors PFN_vkGetDeviceProcAddr; the narrowed dispatch path for device-level")
     out.append("# commands")
+    out.append('#[convention("platform")]')
     out.append("pub def GetDeviceProcAddr: fun(ptr, *u8) ptr;")
     out.append("")
     for cmd in model.commands:
+        out.append("# the C type of the {}-level command {}".format(cmd.tier, cmd.name))
+        out.append('#[convention("platform")]')
+        out.append("pub def {}: {};".format(pfn_type(cmd), fun_type(cmd)))
         out.append("# loaded pointer for the {}-level command {}".format(cmd.tier, cmd.name))
-        out.append("pub var {}: {} = nil;".format(cmd.name, fun_type(cmd)))
+        out.append("pub var {}: {} = nil;".format(cmd.name, pfn_type(cmd)))
     out.append("")
 
     tiers = (
@@ -781,8 +794,7 @@ def gen_c(model):
         dispatch = handle if handle else "nil"
         out.append("    var n: i64 = 0;")
         for cmd in cmds:
-            sig = fun_type(cmd)
-            out.append('    {} = {}({}, "{}"):~{};'.format(cmd.name, loader, dispatch, cmd.name, sig))
+            out.append('    {} = {}({}, "{}"):~{};'.format(cmd.name, loader, dispatch, cmd.name, pfn_type(cmd)))
             out.append("    if ({} != nil) {{ n = n + 1; }}".format(cmd.name))
         out.append("    ret n;")
         out.append("}")
