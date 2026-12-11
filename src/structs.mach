@@ -13,19 +13,26 @@
 
 use vk.types;
 
-# the PFN_vkInternalAllocationNotification callback signature
+# the PFN_vkInternalAllocationNotification callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def InternalAllocationNotification: fun(ptr, u64, i32, i32);
-# the PFN_vkInternalFreeNotification callback signature
+# the PFN_vkInternalFreeNotification callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def InternalFreeNotification: fun(ptr, u64, i32, i32);
-# the PFN_vkReallocationFunction callback signature
+# the PFN_vkReallocationFunction callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def ReallocationFunction: fun(ptr, ptr, u64, u64, i32) ptr;
-# the PFN_vkAllocationFunction callback signature
+# the PFN_vkAllocationFunction callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def AllocationFunction: fun(ptr, u64, u64, i32) ptr;
-# the PFN_vkFreeFunction callback signature
+# the PFN_vkFreeFunction callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def FreeFunction: fun(ptr, ptr);
-# the PFN_vkVoidFunction callback signature
+# the PFN_vkVoidFunction callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def VoidFunction: fun();
-# the PFN_vkDebugUtilsMessengerCallbackEXT callback signature
+# the PFN_vkDebugUtilsMessengerCallbackEXT callback signature, called by the platform's C convention
+#[convention("platform")]
 pub def DebugUtilsMessengerCallbackEXT: fun(i32, u32, *DebugUtilsMessengerCallbackDataEXT, ptr) u32;
 
 # the VkBaseOutStructure structure

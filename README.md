@@ -49,7 +49,7 @@ That writes this stanza to `mach.toml`:
 ```toml
 [dep.vk]
 git = "https://github.com/briar-systems/mach-vk"
-version = "^0.9.0"
+version = "^0.10.0"
 ```
 
 ## Goals
@@ -104,10 +104,11 @@ src/
   types.mach    opaque handle aliases (generated); a leaf layer, imports nothing
   enums.mach    enumerant, bitmask, and extension-name constants (generated)
   structs.mach  struct and union records with C-identical layout, plus the PFN_*
-                callback aliases (generated)
+                callback aliases, called by the platform's C convention
+                (generated)
   c.mach        raw command table + loaders (generated): one pub var function
-                pointer per command, plus load_global / load_instance /
-                load_device
+                pointer per command, typed by its `#[convention("platform")]`
+                PFN_vk* alias, plus load_global / load_instance / load_device
   lib/
     vk.mach     library surface and artifact entry (generated): re-exports
                 every symbol under vk.*, keeping vk.c reachable for C names
