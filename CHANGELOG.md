@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-20
+
 ### Added
 - Caller-owned global, instance and device command tables let applications keep independent dispatch for multiple Vulkan devices. The existing process-wide loaders remain available.
 
