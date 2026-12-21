@@ -658,6 +658,8 @@ HEADER_C = """\
 # pointer's type is the khronos PFN_vk* alias, called by the platform's C
 # convention.
 #
+# the load_*_into variants populate independent caller-owned tables.
+#
 # resolution walks the standard chain: load_global resolves the instanceless
 # global commands through the caller's bootstrap vkGetInstanceProcAddr,
 # load_instance resolves instance-level commands once an instance exists, and
@@ -743,6 +745,31 @@ def pfn_type(cmd):
     return "PFN_" + cmd.name
 
 
+TABLES = {"global": "Global", "instance": "InstanceDispatch", "device": "DeviceDispatch"}
+
+
+def emit_loader(out, cmds, name, args, doc, loader, handle, table=None):
+    prefix = "out." if table else ""
+    if table:
+        args = [("out", "*" + table, "caller-owned table to overwrite")] + args
+        name += "_into"
+        doc += " into a caller-owned table"
+
+    out.extend(["# " + doc, "# ---"])
+    for arg, _, description in args:
+        out.append(f"# {arg}: {description}")
+    out.append("# ret: number of commands resolved, with unavailable entries set to nil")
+
+    params = ", ".join(f"{arg}: {ty}" for arg, ty, _ in args)
+    out.append(f"pub fun {name}({params}) i64 {{")
+    out.append("    var n: i64 = 0;")
+    for cmd in cmds:
+        target = prefix + cmd.name
+        out.append(f'    {target} = {loader}({handle or "nil"}, "{cmd.name}"):~{pfn_type(cmd)};')
+        out.append(f"    if ({target} != nil) {{ n = n + 1; }}")
+    out.extend(["    ret n;", "}", ""])
+
+
 def gen_c(model):
     out = [HEADER_C, "use vk.types;", "use vk.structs;", ""]
     out.append("# resolves a command name against an instance (nil for the global commands),")
@@ -779,26 +806,22 @@ def gen_c(model):
     for tier, fname, loader, loader_ty, handle, doc in tiers:
         cmds = [c for c in model.commands if c.tier == tier]
         loader_doc = "bootstrap vkGetInstanceProcAddr" if loader == "gipa" else "device's vkGetDeviceProcAddr"
-        comps = [(loader, "the " + loader_doc)]
+        args = [(loader, loader_ty, "the " + loader_doc)]
         if handle:
-            comps.append((handle, "the created {} to resolve against".format(handle)))
-        comps.append(("ret", "the number of {} commands resolved; unresolved pointers stay nil".format(tier)))
-        out.append("# {}".format(doc))
-        out.append("# ---")
-        for cid, cdesc in comps:
-            out.append("# {}: {}".format(cid, cdesc))
-        if handle:
-            out.append("pub fun {}({}: {}, {}: ptr) i64 {{".format(fname, loader, loader_ty, handle))
-        else:
-            out.append("pub fun {}({}: {}) i64 {{".format(fname, loader, loader_ty))
-        dispatch = handle if handle else "nil"
-        out.append("    var n: i64 = 0;")
+            args.append((handle, "ptr", "the created {} to resolve against".format(handle)))
+
+        emit_loader(out, cmds, fname, args, doc, loader, handle)
+
+        table = TABLES[tier]
+        out.extend([f"# caller-owned {tier} commands, valid for the resolving {handle or 'loader'} lifetime", "# ---"])
         for cmd in cmds:
-            out.append('    {} = {}({}, "{}"):~{};'.format(cmd.name, loader, dispatch, cmd.name, pfn_type(cmd)))
-            out.append("    if ({} != nil) {{ n = n + 1; }}".format(cmd.name))
-        out.append("    ret n;")
-        out.append("}")
-        out.append("")
+            out.append(f"# {cmd.name}: resolved {cmd.name} or nil")
+        out.append(f"pub rec {table} {{")
+        for cmd in cmds:
+            out.append(f"    {cmd.name}: {pfn_type(cmd)};")
+        out.extend(["}", ""])
+
+        emit_loader(out, cmds, fname, args, doc, loader, handle, table)
 
     out.extend(gen_c_tests())
     return "\n".join(out) + "\n"
@@ -824,6 +847,30 @@ def gen_c_tests():
         "fun gdpa_count(device: ptr, name: *u8) ptr {",
         "    load_calls = load_calls + 1;",
         "    ret (?load_calls)::ptr;",
+        "}",
+        "",
+        "#[testing]",
+        "fun resolve_handle(handle: ptr, name: *u8) ptr {",
+        "    ret handle;",
+        "}",
+        "",
+        "test load_into__isolated {",
+        "    var globals: Global;",
+        "    var instance: InstanceDispatch;",
+        "    var a: DeviceDispatch;",
+        "    var b: DeviceDispatch;",
+        "",
+        "    if (load_global_into(?globals, gipa_count) <= 0 || globals.vkCreateInstance == nil) { ret 1; }",
+        "    if (load_instance_into(?instance, resolve_handle, ?instance) <= 0) { ret 2; }",
+        "    if (instance.vkCreateDevice:~ptr != (?instance)::ptr) { ret 3; }",
+        "",
+        "    val n: i64 = load_device_into(?a, resolve_handle, ?a);",
+        "    if (n <= 0 || load_device_into(?b, resolve_handle, ?b) != n) { ret 4; }",
+        "    if (a.vkQueueSubmit:~ptr != (?a)::ptr || b.vkQueueSubmit:~ptr != (?b)::ptr) { ret 5; }",
+        "    if (vkCreateInstance != nil || vkCreateDevice != nil || vkQueueSubmit != nil) { ret 6; }",
+        "",
+        "    if (load_device_into(?a, gipa_nil, ?a) != 0 || a.vkQueueSubmit != nil) { ret 7; }",
+        "    if (b.vkQueueSubmit:~ptr != (?b)::ptr) { ret 8; }",
         "}",
         "",
         "# a nil loader resolves nothing, and a stub loader that answers every name",
@@ -859,6 +906,9 @@ def gen_vk(model):
     out.append("fwd vk.c.load_global;")
     out.append("fwd vk.c.load_instance;")
     out.append("fwd vk.c.load_device;")
+    for tier, table in TABLES.items():
+        out.append(f"fwd vk.c.{table};")
+        out.append(f"fwd vk.c.load_{tier}_into;")
     for cmd in model.commands:
         out.append("fwd vk.c.{};".format(cmd.name))
     for name, _ in model.handles:

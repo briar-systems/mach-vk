@@ -6,6 +6,8 @@
 # pointer's type is the khronos PFN_vk* alias, called by the platform's C
 # convention.
 #
+# the load_*_into variants populate independent caller-owned tables.
+#
 # resolution walks the standard chain: load_global resolves the instanceless
 # global commands through the caller's bootstrap vkGetInstanceProcAddr,
 # load_instance resolves instance-level commands once an instance exists, and
@@ -1268,7 +1270,7 @@ pub var vkSubmitDebugUtilsMessageEXT: PFN_vkSubmitDebugUtilsMessageEXT = nil;
 # resolve the instanceless global commands through the caller's bootstrap loader, passing a nil instance
 # ---
 # gipa: the bootstrap vkGetInstanceProcAddr
-# ret:  the number of global commands resolved; unresolved pointers stay nil
+# ret:  number of commands resolved, with unavailable entries set to nil
 pub fun load_global(gipa: GetInstanceProcAddr) i64 {
     var n: i64 = 0;
     vkCreateInstance = gipa(nil, "vkCreateInstance"):~PFN_vkCreateInstance;
@@ -1282,11 +1284,42 @@ pub fun load_global(gipa: GetInstanceProcAddr) i64 {
     ret n;
 }
 
+# caller-owned global commands, valid for the resolving loader lifetime
+# ---
+# vkCreateInstance:                       resolved vkCreateInstance or nil
+# vkEnumerateInstanceExtensionProperties: resolved vkEnumerateInstanceExtensionProperties or nil
+# vkEnumerateInstanceLayerProperties:     resolved vkEnumerateInstanceLayerProperties or nil
+# vkEnumerateInstanceVersion:             resolved vkEnumerateInstanceVersion or nil
+pub rec Global {
+    vkCreateInstance:                       PFN_vkCreateInstance;
+    vkEnumerateInstanceExtensionProperties: PFN_vkEnumerateInstanceExtensionProperties;
+    vkEnumerateInstanceLayerProperties:     PFN_vkEnumerateInstanceLayerProperties;
+    vkEnumerateInstanceVersion:             PFN_vkEnumerateInstanceVersion;
+}
+
+# resolve the instanceless global commands through the caller's bootstrap loader, passing a nil instance into a caller-owned table
+# ---
+# out:  caller-owned table to overwrite
+# gipa: the bootstrap vkGetInstanceProcAddr
+# ret:  number of commands resolved, with unavailable entries set to nil
+pub fun load_global_into(out: *Global, gipa: GetInstanceProcAddr) i64 {
+    var n: i64 = 0;
+    out.vkCreateInstance = gipa(nil, "vkCreateInstance"):~PFN_vkCreateInstance;
+    if (out.vkCreateInstance != nil) { n = n + 1; }
+    out.vkEnumerateInstanceExtensionProperties = gipa(nil, "vkEnumerateInstanceExtensionProperties"):~PFN_vkEnumerateInstanceExtensionProperties;
+    if (out.vkEnumerateInstanceExtensionProperties != nil) { n = n + 1; }
+    out.vkEnumerateInstanceLayerProperties = gipa(nil, "vkEnumerateInstanceLayerProperties"):~PFN_vkEnumerateInstanceLayerProperties;
+    if (out.vkEnumerateInstanceLayerProperties != nil) { n = n + 1; }
+    out.vkEnumerateInstanceVersion = gipa(nil, "vkEnumerateInstanceVersion"):~PFN_vkEnumerateInstanceVersion;
+    if (out.vkEnumerateInstanceVersion != nil) { n = n + 1; }
+    ret n;
+}
+
 # resolve the instance-level commands through the caller's bootstrap loader against a created instance
 # ---
 # gipa:     the bootstrap vkGetInstanceProcAddr
 # instance: the created instance to resolve against
-# ret:      the number of instance commands resolved; unresolved pointers stay nil
+# ret:      number of commands resolved, with unavailable entries set to nil
 pub fun load_instance(gipa: GetInstanceProcAddr, instance: ptr) i64 {
     var n: i64 = 0;
     vkDestroyInstance = gipa(instance, "vkDestroyInstance"):~PFN_vkDestroyInstance;
@@ -1374,11 +1407,191 @@ pub fun load_instance(gipa: GetInstanceProcAddr, instance: ptr) i64 {
     ret n;
 }
 
+# caller-owned instance commands, valid for the resolving instance lifetime
+# ---
+# vkDestroyInstance:                                resolved vkDestroyInstance or nil
+# vkEnumeratePhysicalDevices:                       resolved vkEnumeratePhysicalDevices or nil
+# vkGetPhysicalDeviceFeatures:                      resolved vkGetPhysicalDeviceFeatures or nil
+# vkGetPhysicalDeviceFormatProperties:              resolved vkGetPhysicalDeviceFormatProperties or nil
+# vkGetPhysicalDeviceImageFormatProperties:         resolved vkGetPhysicalDeviceImageFormatProperties or nil
+# vkGetPhysicalDeviceProperties:                    resolved vkGetPhysicalDeviceProperties or nil
+# vkGetPhysicalDeviceQueueFamilyProperties:         resolved vkGetPhysicalDeviceQueueFamilyProperties or nil
+# vkGetPhysicalDeviceMemoryProperties:              resolved vkGetPhysicalDeviceMemoryProperties or nil
+# vkGetInstanceProcAddr:                            resolved vkGetInstanceProcAddr or nil
+# vkCreateDevice:                                   resolved vkCreateDevice or nil
+# vkEnumerateDeviceExtensionProperties:             resolved vkEnumerateDeviceExtensionProperties or nil
+# vkEnumerateDeviceLayerProperties:                 resolved vkEnumerateDeviceLayerProperties or nil
+# vkGetPhysicalDeviceSparseImageFormatProperties:   resolved vkGetPhysicalDeviceSparseImageFormatProperties or nil
+# vkEnumeratePhysicalDeviceGroups:                  resolved vkEnumeratePhysicalDeviceGroups or nil
+# vkGetPhysicalDeviceFeatures2:                     resolved vkGetPhysicalDeviceFeatures2 or nil
+# vkGetPhysicalDeviceProperties2:                   resolved vkGetPhysicalDeviceProperties2 or nil
+# vkGetPhysicalDeviceFormatProperties2:             resolved vkGetPhysicalDeviceFormatProperties2 or nil
+# vkGetPhysicalDeviceImageFormatProperties2:        resolved vkGetPhysicalDeviceImageFormatProperties2 or nil
+# vkGetPhysicalDeviceQueueFamilyProperties2:        resolved vkGetPhysicalDeviceQueueFamilyProperties2 or nil
+# vkGetPhysicalDeviceMemoryProperties2:             resolved vkGetPhysicalDeviceMemoryProperties2 or nil
+# vkGetPhysicalDeviceSparseImageFormatProperties2:  resolved vkGetPhysicalDeviceSparseImageFormatProperties2 or nil
+# vkGetPhysicalDeviceExternalBufferProperties:      resolved vkGetPhysicalDeviceExternalBufferProperties or nil
+# vkGetPhysicalDeviceExternalFenceProperties:       resolved vkGetPhysicalDeviceExternalFenceProperties or nil
+# vkGetPhysicalDeviceExternalSemaphoreProperties:   resolved vkGetPhysicalDeviceExternalSemaphoreProperties or nil
+# vkGetPhysicalDeviceToolProperties:                resolved vkGetPhysicalDeviceToolProperties or nil
+# vkDestroySurfaceKHR:                              resolved vkDestroySurfaceKHR or nil
+# vkGetPhysicalDeviceSurfaceSupportKHR:             resolved vkGetPhysicalDeviceSurfaceSupportKHR or nil
+# vkGetPhysicalDeviceSurfaceCapabilitiesKHR:        resolved vkGetPhysicalDeviceSurfaceCapabilitiesKHR or nil
+# vkGetPhysicalDeviceSurfaceFormatsKHR:             resolved vkGetPhysicalDeviceSurfaceFormatsKHR or nil
+# vkGetPhysicalDeviceSurfacePresentModesKHR:        resolved vkGetPhysicalDeviceSurfacePresentModesKHR or nil
+# vkGetPhysicalDevicePresentRectanglesKHR:          resolved vkGetPhysicalDevicePresentRectanglesKHR or nil
+# vkCreateXlibSurfaceKHR:                           resolved vkCreateXlibSurfaceKHR or nil
+# vkGetPhysicalDeviceXlibPresentationSupportKHR:    resolved vkGetPhysicalDeviceXlibPresentationSupportKHR or nil
+# vkCreateWaylandSurfaceKHR:                        resolved vkCreateWaylandSurfaceKHR or nil
+# vkGetPhysicalDeviceWaylandPresentationSupportKHR: resolved vkGetPhysicalDeviceWaylandPresentationSupportKHR or nil
+# vkCreateWin32SurfaceKHR:                          resolved vkCreateWin32SurfaceKHR or nil
+# vkGetPhysicalDeviceWin32PresentationSupportKHR:   resolved vkGetPhysicalDeviceWin32PresentationSupportKHR or nil
+# vkCreateMetalSurfaceEXT:                          resolved vkCreateMetalSurfaceEXT or nil
+# vkCreateDebugUtilsMessengerEXT:                   resolved vkCreateDebugUtilsMessengerEXT or nil
+# vkDestroyDebugUtilsMessengerEXT:                  resolved vkDestroyDebugUtilsMessengerEXT or nil
+# vkSubmitDebugUtilsMessageEXT:                     resolved vkSubmitDebugUtilsMessageEXT or nil
+pub rec InstanceDispatch {
+    vkDestroyInstance:                                PFN_vkDestroyInstance;
+    vkEnumeratePhysicalDevices:                       PFN_vkEnumeratePhysicalDevices;
+    vkGetPhysicalDeviceFeatures:                      PFN_vkGetPhysicalDeviceFeatures;
+    vkGetPhysicalDeviceFormatProperties:              PFN_vkGetPhysicalDeviceFormatProperties;
+    vkGetPhysicalDeviceImageFormatProperties:         PFN_vkGetPhysicalDeviceImageFormatProperties;
+    vkGetPhysicalDeviceProperties:                    PFN_vkGetPhysicalDeviceProperties;
+    vkGetPhysicalDeviceQueueFamilyProperties:         PFN_vkGetPhysicalDeviceQueueFamilyProperties;
+    vkGetPhysicalDeviceMemoryProperties:              PFN_vkGetPhysicalDeviceMemoryProperties;
+    vkGetInstanceProcAddr:                            PFN_vkGetInstanceProcAddr;
+    vkCreateDevice:                                   PFN_vkCreateDevice;
+    vkEnumerateDeviceExtensionProperties:             PFN_vkEnumerateDeviceExtensionProperties;
+    vkEnumerateDeviceLayerProperties:                 PFN_vkEnumerateDeviceLayerProperties;
+    vkGetPhysicalDeviceSparseImageFormatProperties:   PFN_vkGetPhysicalDeviceSparseImageFormatProperties;
+    vkEnumeratePhysicalDeviceGroups:                  PFN_vkEnumeratePhysicalDeviceGroups;
+    vkGetPhysicalDeviceFeatures2:                     PFN_vkGetPhysicalDeviceFeatures2;
+    vkGetPhysicalDeviceProperties2:                   PFN_vkGetPhysicalDeviceProperties2;
+    vkGetPhysicalDeviceFormatProperties2:             PFN_vkGetPhysicalDeviceFormatProperties2;
+    vkGetPhysicalDeviceImageFormatProperties2:        PFN_vkGetPhysicalDeviceImageFormatProperties2;
+    vkGetPhysicalDeviceQueueFamilyProperties2:        PFN_vkGetPhysicalDeviceQueueFamilyProperties2;
+    vkGetPhysicalDeviceMemoryProperties2:             PFN_vkGetPhysicalDeviceMemoryProperties2;
+    vkGetPhysicalDeviceSparseImageFormatProperties2:  PFN_vkGetPhysicalDeviceSparseImageFormatProperties2;
+    vkGetPhysicalDeviceExternalBufferProperties:      PFN_vkGetPhysicalDeviceExternalBufferProperties;
+    vkGetPhysicalDeviceExternalFenceProperties:       PFN_vkGetPhysicalDeviceExternalFenceProperties;
+    vkGetPhysicalDeviceExternalSemaphoreProperties:   PFN_vkGetPhysicalDeviceExternalSemaphoreProperties;
+    vkGetPhysicalDeviceToolProperties:                PFN_vkGetPhysicalDeviceToolProperties;
+    vkDestroySurfaceKHR:                              PFN_vkDestroySurfaceKHR;
+    vkGetPhysicalDeviceSurfaceSupportKHR:             PFN_vkGetPhysicalDeviceSurfaceSupportKHR;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR:        PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+    vkGetPhysicalDeviceSurfaceFormatsKHR:             PFN_vkGetPhysicalDeviceSurfaceFormatsKHR;
+    vkGetPhysicalDeviceSurfacePresentModesKHR:        PFN_vkGetPhysicalDeviceSurfacePresentModesKHR;
+    vkGetPhysicalDevicePresentRectanglesKHR:          PFN_vkGetPhysicalDevicePresentRectanglesKHR;
+    vkCreateXlibSurfaceKHR:                           PFN_vkCreateXlibSurfaceKHR;
+    vkGetPhysicalDeviceXlibPresentationSupportKHR:    PFN_vkGetPhysicalDeviceXlibPresentationSupportKHR;
+    vkCreateWaylandSurfaceKHR:                        PFN_vkCreateWaylandSurfaceKHR;
+    vkGetPhysicalDeviceWaylandPresentationSupportKHR: PFN_vkGetPhysicalDeviceWaylandPresentationSupportKHR;
+    vkCreateWin32SurfaceKHR:                          PFN_vkCreateWin32SurfaceKHR;
+    vkGetPhysicalDeviceWin32PresentationSupportKHR:   PFN_vkGetPhysicalDeviceWin32PresentationSupportKHR;
+    vkCreateMetalSurfaceEXT:                          PFN_vkCreateMetalSurfaceEXT;
+    vkCreateDebugUtilsMessengerEXT:                   PFN_vkCreateDebugUtilsMessengerEXT;
+    vkDestroyDebugUtilsMessengerEXT:                  PFN_vkDestroyDebugUtilsMessengerEXT;
+    vkSubmitDebugUtilsMessageEXT:                     PFN_vkSubmitDebugUtilsMessageEXT;
+}
+
+# resolve the instance-level commands through the caller's bootstrap loader against a created instance into a caller-owned table
+# ---
+# out:      caller-owned table to overwrite
+# gipa:     the bootstrap vkGetInstanceProcAddr
+# instance: the created instance to resolve against
+# ret:      number of commands resolved, with unavailable entries set to nil
+pub fun load_instance_into(out: *InstanceDispatch, gipa: GetInstanceProcAddr, instance: ptr) i64 {
+    var n: i64 = 0;
+    out.vkDestroyInstance = gipa(instance, "vkDestroyInstance"):~PFN_vkDestroyInstance;
+    if (out.vkDestroyInstance != nil) { n = n + 1; }
+    out.vkEnumeratePhysicalDevices = gipa(instance, "vkEnumeratePhysicalDevices"):~PFN_vkEnumeratePhysicalDevices;
+    if (out.vkEnumeratePhysicalDevices != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceFeatures = gipa(instance, "vkGetPhysicalDeviceFeatures"):~PFN_vkGetPhysicalDeviceFeatures;
+    if (out.vkGetPhysicalDeviceFeatures != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceFormatProperties = gipa(instance, "vkGetPhysicalDeviceFormatProperties"):~PFN_vkGetPhysicalDeviceFormatProperties;
+    if (out.vkGetPhysicalDeviceFormatProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceImageFormatProperties = gipa(instance, "vkGetPhysicalDeviceImageFormatProperties"):~PFN_vkGetPhysicalDeviceImageFormatProperties;
+    if (out.vkGetPhysicalDeviceImageFormatProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceProperties = gipa(instance, "vkGetPhysicalDeviceProperties"):~PFN_vkGetPhysicalDeviceProperties;
+    if (out.vkGetPhysicalDeviceProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceQueueFamilyProperties = gipa(instance, "vkGetPhysicalDeviceQueueFamilyProperties"):~PFN_vkGetPhysicalDeviceQueueFamilyProperties;
+    if (out.vkGetPhysicalDeviceQueueFamilyProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceMemoryProperties = gipa(instance, "vkGetPhysicalDeviceMemoryProperties"):~PFN_vkGetPhysicalDeviceMemoryProperties;
+    if (out.vkGetPhysicalDeviceMemoryProperties != nil) { n = n + 1; }
+    out.vkGetInstanceProcAddr = gipa(instance, "vkGetInstanceProcAddr"):~PFN_vkGetInstanceProcAddr;
+    if (out.vkGetInstanceProcAddr != nil) { n = n + 1; }
+    out.vkCreateDevice = gipa(instance, "vkCreateDevice"):~PFN_vkCreateDevice;
+    if (out.vkCreateDevice != nil) { n = n + 1; }
+    out.vkEnumerateDeviceExtensionProperties = gipa(instance, "vkEnumerateDeviceExtensionProperties"):~PFN_vkEnumerateDeviceExtensionProperties;
+    if (out.vkEnumerateDeviceExtensionProperties != nil) { n = n + 1; }
+    out.vkEnumerateDeviceLayerProperties = gipa(instance, "vkEnumerateDeviceLayerProperties"):~PFN_vkEnumerateDeviceLayerProperties;
+    if (out.vkEnumerateDeviceLayerProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceSparseImageFormatProperties = gipa(instance, "vkGetPhysicalDeviceSparseImageFormatProperties"):~PFN_vkGetPhysicalDeviceSparseImageFormatProperties;
+    if (out.vkGetPhysicalDeviceSparseImageFormatProperties != nil) { n = n + 1; }
+    out.vkEnumeratePhysicalDeviceGroups = gipa(instance, "vkEnumeratePhysicalDeviceGroups"):~PFN_vkEnumeratePhysicalDeviceGroups;
+    if (out.vkEnumeratePhysicalDeviceGroups != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceFeatures2 = gipa(instance, "vkGetPhysicalDeviceFeatures2"):~PFN_vkGetPhysicalDeviceFeatures2;
+    if (out.vkGetPhysicalDeviceFeatures2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceProperties2 = gipa(instance, "vkGetPhysicalDeviceProperties2"):~PFN_vkGetPhysicalDeviceProperties2;
+    if (out.vkGetPhysicalDeviceProperties2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceFormatProperties2 = gipa(instance, "vkGetPhysicalDeviceFormatProperties2"):~PFN_vkGetPhysicalDeviceFormatProperties2;
+    if (out.vkGetPhysicalDeviceFormatProperties2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceImageFormatProperties2 = gipa(instance, "vkGetPhysicalDeviceImageFormatProperties2"):~PFN_vkGetPhysicalDeviceImageFormatProperties2;
+    if (out.vkGetPhysicalDeviceImageFormatProperties2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceQueueFamilyProperties2 = gipa(instance, "vkGetPhysicalDeviceQueueFamilyProperties2"):~PFN_vkGetPhysicalDeviceQueueFamilyProperties2;
+    if (out.vkGetPhysicalDeviceQueueFamilyProperties2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceMemoryProperties2 = gipa(instance, "vkGetPhysicalDeviceMemoryProperties2"):~PFN_vkGetPhysicalDeviceMemoryProperties2;
+    if (out.vkGetPhysicalDeviceMemoryProperties2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceSparseImageFormatProperties2 = gipa(instance, "vkGetPhysicalDeviceSparseImageFormatProperties2"):~PFN_vkGetPhysicalDeviceSparseImageFormatProperties2;
+    if (out.vkGetPhysicalDeviceSparseImageFormatProperties2 != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceExternalBufferProperties = gipa(instance, "vkGetPhysicalDeviceExternalBufferProperties"):~PFN_vkGetPhysicalDeviceExternalBufferProperties;
+    if (out.vkGetPhysicalDeviceExternalBufferProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceExternalFenceProperties = gipa(instance, "vkGetPhysicalDeviceExternalFenceProperties"):~PFN_vkGetPhysicalDeviceExternalFenceProperties;
+    if (out.vkGetPhysicalDeviceExternalFenceProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceExternalSemaphoreProperties = gipa(instance, "vkGetPhysicalDeviceExternalSemaphoreProperties"):~PFN_vkGetPhysicalDeviceExternalSemaphoreProperties;
+    if (out.vkGetPhysicalDeviceExternalSemaphoreProperties != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceToolProperties = gipa(instance, "vkGetPhysicalDeviceToolProperties"):~PFN_vkGetPhysicalDeviceToolProperties;
+    if (out.vkGetPhysicalDeviceToolProperties != nil) { n = n + 1; }
+    out.vkDestroySurfaceKHR = gipa(instance, "vkDestroySurfaceKHR"):~PFN_vkDestroySurfaceKHR;
+    if (out.vkDestroySurfaceKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceSurfaceSupportKHR = gipa(instance, "vkGetPhysicalDeviceSurfaceSupportKHR"):~PFN_vkGetPhysicalDeviceSurfaceSupportKHR;
+    if (out.vkGetPhysicalDeviceSurfaceSupportKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceSurfaceCapabilitiesKHR = gipa(instance, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR"):~PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+    if (out.vkGetPhysicalDeviceSurfaceCapabilitiesKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceSurfaceFormatsKHR = gipa(instance, "vkGetPhysicalDeviceSurfaceFormatsKHR"):~PFN_vkGetPhysicalDeviceSurfaceFormatsKHR;
+    if (out.vkGetPhysicalDeviceSurfaceFormatsKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceSurfacePresentModesKHR = gipa(instance, "vkGetPhysicalDeviceSurfacePresentModesKHR"):~PFN_vkGetPhysicalDeviceSurfacePresentModesKHR;
+    if (out.vkGetPhysicalDeviceSurfacePresentModesKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDevicePresentRectanglesKHR = gipa(instance, "vkGetPhysicalDevicePresentRectanglesKHR"):~PFN_vkGetPhysicalDevicePresentRectanglesKHR;
+    if (out.vkGetPhysicalDevicePresentRectanglesKHR != nil) { n = n + 1; }
+    out.vkCreateXlibSurfaceKHR = gipa(instance, "vkCreateXlibSurfaceKHR"):~PFN_vkCreateXlibSurfaceKHR;
+    if (out.vkCreateXlibSurfaceKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceXlibPresentationSupportKHR = gipa(instance, "vkGetPhysicalDeviceXlibPresentationSupportKHR"):~PFN_vkGetPhysicalDeviceXlibPresentationSupportKHR;
+    if (out.vkGetPhysicalDeviceXlibPresentationSupportKHR != nil) { n = n + 1; }
+    out.vkCreateWaylandSurfaceKHR = gipa(instance, "vkCreateWaylandSurfaceKHR"):~PFN_vkCreateWaylandSurfaceKHR;
+    if (out.vkCreateWaylandSurfaceKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceWaylandPresentationSupportKHR = gipa(instance, "vkGetPhysicalDeviceWaylandPresentationSupportKHR"):~PFN_vkGetPhysicalDeviceWaylandPresentationSupportKHR;
+    if (out.vkGetPhysicalDeviceWaylandPresentationSupportKHR != nil) { n = n + 1; }
+    out.vkCreateWin32SurfaceKHR = gipa(instance, "vkCreateWin32SurfaceKHR"):~PFN_vkCreateWin32SurfaceKHR;
+    if (out.vkCreateWin32SurfaceKHR != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceWin32PresentationSupportKHR = gipa(instance, "vkGetPhysicalDeviceWin32PresentationSupportKHR"):~PFN_vkGetPhysicalDeviceWin32PresentationSupportKHR;
+    if (out.vkGetPhysicalDeviceWin32PresentationSupportKHR != nil) { n = n + 1; }
+    out.vkCreateMetalSurfaceEXT = gipa(instance, "vkCreateMetalSurfaceEXT"):~PFN_vkCreateMetalSurfaceEXT;
+    if (out.vkCreateMetalSurfaceEXT != nil) { n = n + 1; }
+    out.vkCreateDebugUtilsMessengerEXT = gipa(instance, "vkCreateDebugUtilsMessengerEXT"):~PFN_vkCreateDebugUtilsMessengerEXT;
+    if (out.vkCreateDebugUtilsMessengerEXT != nil) { n = n + 1; }
+    out.vkDestroyDebugUtilsMessengerEXT = gipa(instance, "vkDestroyDebugUtilsMessengerEXT"):~PFN_vkDestroyDebugUtilsMessengerEXT;
+    if (out.vkDestroyDebugUtilsMessengerEXT != nil) { n = n + 1; }
+    out.vkSubmitDebugUtilsMessageEXT = gipa(instance, "vkSubmitDebugUtilsMessageEXT"):~PFN_vkSubmitDebugUtilsMessageEXT;
+    if (out.vkSubmitDebugUtilsMessageEXT != nil) { n = n + 1; }
+    ret n;
+}
+
 # resolve the device-level commands through vkGetDeviceProcAddr, skipping the instance dispatch trampoline
 # ---
 # gdpa:   the device's vkGetDeviceProcAddr
 # device: the created device to resolve against
-# ret:    the number of device commands resolved; unresolved pointers stay nil
+# ret:    number of commands resolved, with unavailable entries set to nil
 pub fun load_device(gdpa: GetDeviceProcAddr, device: ptr) i64 {
     var n: i64 = 0;
     vkGetDeviceProcAddr = gdpa(device, "vkGetDeviceProcAddr"):~PFN_vkGetDeviceProcAddr;
@@ -1788,6 +2001,830 @@ pub fun load_device(gdpa: GetDeviceProcAddr, device: ptr) i64 {
     ret n;
 }
 
+# caller-owned device commands, valid for the resolving device lifetime
+# ---
+# vkGetDeviceProcAddr:                      resolved vkGetDeviceProcAddr or nil
+# vkDestroyDevice:                          resolved vkDestroyDevice or nil
+# vkGetDeviceQueue:                         resolved vkGetDeviceQueue or nil
+# vkQueueSubmit:                            resolved vkQueueSubmit or nil
+# vkQueueWaitIdle:                          resolved vkQueueWaitIdle or nil
+# vkDeviceWaitIdle:                         resolved vkDeviceWaitIdle or nil
+# vkAllocateMemory:                         resolved vkAllocateMemory or nil
+# vkFreeMemory:                             resolved vkFreeMemory or nil
+# vkMapMemory:                              resolved vkMapMemory or nil
+# vkUnmapMemory:                            resolved vkUnmapMemory or nil
+# vkFlushMappedMemoryRanges:                resolved vkFlushMappedMemoryRanges or nil
+# vkInvalidateMappedMemoryRanges:           resolved vkInvalidateMappedMemoryRanges or nil
+# vkGetDeviceMemoryCommitment:              resolved vkGetDeviceMemoryCommitment or nil
+# vkBindBufferMemory:                       resolved vkBindBufferMemory or nil
+# vkBindImageMemory:                        resolved vkBindImageMemory or nil
+# vkGetBufferMemoryRequirements:            resolved vkGetBufferMemoryRequirements or nil
+# vkGetImageMemoryRequirements:             resolved vkGetImageMemoryRequirements or nil
+# vkGetImageSparseMemoryRequirements:       resolved vkGetImageSparseMemoryRequirements or nil
+# vkQueueBindSparse:                        resolved vkQueueBindSparse or nil
+# vkCreateFence:                            resolved vkCreateFence or nil
+# vkDestroyFence:                           resolved vkDestroyFence or nil
+# vkResetFences:                            resolved vkResetFences or nil
+# vkGetFenceStatus:                         resolved vkGetFenceStatus or nil
+# vkWaitForFences:                          resolved vkWaitForFences or nil
+# vkCreateSemaphore:                        resolved vkCreateSemaphore or nil
+# vkDestroySemaphore:                       resolved vkDestroySemaphore or nil
+# vkCreateQueryPool:                        resolved vkCreateQueryPool or nil
+# vkDestroyQueryPool:                       resolved vkDestroyQueryPool or nil
+# vkGetQueryPoolResults:                    resolved vkGetQueryPoolResults or nil
+# vkCreateBuffer:                           resolved vkCreateBuffer or nil
+# vkDestroyBuffer:                          resolved vkDestroyBuffer or nil
+# vkCreateImage:                            resolved vkCreateImage or nil
+# vkDestroyImage:                           resolved vkDestroyImage or nil
+# vkGetImageSubresourceLayout:              resolved vkGetImageSubresourceLayout or nil
+# vkCreateImageView:                        resolved vkCreateImageView or nil
+# vkDestroyImageView:                       resolved vkDestroyImageView or nil
+# vkCreateCommandPool:                      resolved vkCreateCommandPool or nil
+# vkDestroyCommandPool:                     resolved vkDestroyCommandPool or nil
+# vkResetCommandPool:                       resolved vkResetCommandPool or nil
+# vkAllocateCommandBuffers:                 resolved vkAllocateCommandBuffers or nil
+# vkFreeCommandBuffers:                     resolved vkFreeCommandBuffers or nil
+# vkBeginCommandBuffer:                     resolved vkBeginCommandBuffer or nil
+# vkEndCommandBuffer:                       resolved vkEndCommandBuffer or nil
+# vkResetCommandBuffer:                     resolved vkResetCommandBuffer or nil
+# vkCmdCopyBuffer:                          resolved vkCmdCopyBuffer or nil
+# vkCmdCopyImage:                           resolved vkCmdCopyImage or nil
+# vkCmdCopyBufferToImage:                   resolved vkCmdCopyBufferToImage or nil
+# vkCmdCopyImageToBuffer:                   resolved vkCmdCopyImageToBuffer or nil
+# vkCmdUpdateBuffer:                        resolved vkCmdUpdateBuffer or nil
+# vkCmdFillBuffer:                          resolved vkCmdFillBuffer or nil
+# vkCmdPipelineBarrier:                     resolved vkCmdPipelineBarrier or nil
+# vkCmdBeginQuery:                          resolved vkCmdBeginQuery or nil
+# vkCmdEndQuery:                            resolved vkCmdEndQuery or nil
+# vkCmdResetQueryPool:                      resolved vkCmdResetQueryPool or nil
+# vkCmdWriteTimestamp:                      resolved vkCmdWriteTimestamp or nil
+# vkCmdCopyQueryPoolResults:                resolved vkCmdCopyQueryPoolResults or nil
+# vkCmdExecuteCommands:                     resolved vkCmdExecuteCommands or nil
+# vkCreateEvent:                            resolved vkCreateEvent or nil
+# vkDestroyEvent:                           resolved vkDestroyEvent or nil
+# vkGetEventStatus:                         resolved vkGetEventStatus or nil
+# vkSetEvent:                               resolved vkSetEvent or nil
+# vkResetEvent:                             resolved vkResetEvent or nil
+# vkCreateBufferView:                       resolved vkCreateBufferView or nil
+# vkDestroyBufferView:                      resolved vkDestroyBufferView or nil
+# vkCreateShaderModule:                     resolved vkCreateShaderModule or nil
+# vkDestroyShaderModule:                    resolved vkDestroyShaderModule or nil
+# vkCreatePipelineCache:                    resolved vkCreatePipelineCache or nil
+# vkDestroyPipelineCache:                   resolved vkDestroyPipelineCache or nil
+# vkGetPipelineCacheData:                   resolved vkGetPipelineCacheData or nil
+# vkMergePipelineCaches:                    resolved vkMergePipelineCaches or nil
+# vkCreateComputePipelines:                 resolved vkCreateComputePipelines or nil
+# vkDestroyPipeline:                        resolved vkDestroyPipeline or nil
+# vkCreatePipelineLayout:                   resolved vkCreatePipelineLayout or nil
+# vkDestroyPipelineLayout:                  resolved vkDestroyPipelineLayout or nil
+# vkCreateSampler:                          resolved vkCreateSampler or nil
+# vkDestroySampler:                         resolved vkDestroySampler or nil
+# vkCreateDescriptorSetLayout:              resolved vkCreateDescriptorSetLayout or nil
+# vkDestroyDescriptorSetLayout:             resolved vkDestroyDescriptorSetLayout or nil
+# vkCreateDescriptorPool:                   resolved vkCreateDescriptorPool or nil
+# vkDestroyDescriptorPool:                  resolved vkDestroyDescriptorPool or nil
+# vkResetDescriptorPool:                    resolved vkResetDescriptorPool or nil
+# vkAllocateDescriptorSets:                 resolved vkAllocateDescriptorSets or nil
+# vkFreeDescriptorSets:                     resolved vkFreeDescriptorSets or nil
+# vkUpdateDescriptorSets:                   resolved vkUpdateDescriptorSets or nil
+# vkCmdBindPipeline:                        resolved vkCmdBindPipeline or nil
+# vkCmdBindDescriptorSets:                  resolved vkCmdBindDescriptorSets or nil
+# vkCmdClearColorImage:                     resolved vkCmdClearColorImage or nil
+# vkCmdDispatch:                            resolved vkCmdDispatch or nil
+# vkCmdDispatchIndirect:                    resolved vkCmdDispatchIndirect or nil
+# vkCmdSetEvent:                            resolved vkCmdSetEvent or nil
+# vkCmdResetEvent:                          resolved vkCmdResetEvent or nil
+# vkCmdWaitEvents:                          resolved vkCmdWaitEvents or nil
+# vkCmdPushConstants:                       resolved vkCmdPushConstants or nil
+# vkCreateGraphicsPipelines:                resolved vkCreateGraphicsPipelines or nil
+# vkCreateFramebuffer:                      resolved vkCreateFramebuffer or nil
+# vkDestroyFramebuffer:                     resolved vkDestroyFramebuffer or nil
+# vkCreateRenderPass:                       resolved vkCreateRenderPass or nil
+# vkDestroyRenderPass:                      resolved vkDestroyRenderPass or nil
+# vkGetRenderAreaGranularity:               resolved vkGetRenderAreaGranularity or nil
+# vkCmdSetViewport:                         resolved vkCmdSetViewport or nil
+# vkCmdSetScissor:                          resolved vkCmdSetScissor or nil
+# vkCmdSetLineWidth:                        resolved vkCmdSetLineWidth or nil
+# vkCmdSetDepthBias:                        resolved vkCmdSetDepthBias or nil
+# vkCmdSetBlendConstants:                   resolved vkCmdSetBlendConstants or nil
+# vkCmdSetDepthBounds:                      resolved vkCmdSetDepthBounds or nil
+# vkCmdSetStencilCompareMask:               resolved vkCmdSetStencilCompareMask or nil
+# vkCmdSetStencilWriteMask:                 resolved vkCmdSetStencilWriteMask or nil
+# vkCmdSetStencilReference:                 resolved vkCmdSetStencilReference or nil
+# vkCmdBindIndexBuffer:                     resolved vkCmdBindIndexBuffer or nil
+# vkCmdBindVertexBuffers:                   resolved vkCmdBindVertexBuffers or nil
+# vkCmdDraw:                                resolved vkCmdDraw or nil
+# vkCmdDrawIndexed:                         resolved vkCmdDrawIndexed or nil
+# vkCmdDrawIndirect:                        resolved vkCmdDrawIndirect or nil
+# vkCmdDrawIndexedIndirect:                 resolved vkCmdDrawIndexedIndirect or nil
+# vkCmdBlitImage:                           resolved vkCmdBlitImage or nil
+# vkCmdClearDepthStencilImage:              resolved vkCmdClearDepthStencilImage or nil
+# vkCmdClearAttachments:                    resolved vkCmdClearAttachments or nil
+# vkCmdResolveImage:                        resolved vkCmdResolveImage or nil
+# vkCmdBeginRenderPass:                     resolved vkCmdBeginRenderPass or nil
+# vkCmdNextSubpass:                         resolved vkCmdNextSubpass or nil
+# vkCmdEndRenderPass:                       resolved vkCmdEndRenderPass or nil
+# vkBindBufferMemory2:                      resolved vkBindBufferMemory2 or nil
+# vkBindImageMemory2:                       resolved vkBindImageMemory2 or nil
+# vkGetDeviceGroupPeerMemoryFeatures:       resolved vkGetDeviceGroupPeerMemoryFeatures or nil
+# vkCmdSetDeviceMask:                       resolved vkCmdSetDeviceMask or nil
+# vkGetImageMemoryRequirements2:            resolved vkGetImageMemoryRequirements2 or nil
+# vkGetBufferMemoryRequirements2:           resolved vkGetBufferMemoryRequirements2 or nil
+# vkGetImageSparseMemoryRequirements2:      resolved vkGetImageSparseMemoryRequirements2 or nil
+# vkTrimCommandPool:                        resolved vkTrimCommandPool or nil
+# vkGetDeviceQueue2:                        resolved vkGetDeviceQueue2 or nil
+# vkCmdDispatchBase:                        resolved vkCmdDispatchBase or nil
+# vkCreateDescriptorUpdateTemplate:         resolved vkCreateDescriptorUpdateTemplate or nil
+# vkDestroyDescriptorUpdateTemplate:        resolved vkDestroyDescriptorUpdateTemplate or nil
+# vkUpdateDescriptorSetWithTemplate:        resolved vkUpdateDescriptorSetWithTemplate or nil
+# vkGetDescriptorSetLayoutSupport:          resolved vkGetDescriptorSetLayoutSupport or nil
+# vkCreateSamplerYcbcrConversion:           resolved vkCreateSamplerYcbcrConversion or nil
+# vkDestroySamplerYcbcrConversion:          resolved vkDestroySamplerYcbcrConversion or nil
+# vkResetQueryPool:                         resolved vkResetQueryPool or nil
+# vkGetSemaphoreCounterValue:               resolved vkGetSemaphoreCounterValue or nil
+# vkWaitSemaphores:                         resolved vkWaitSemaphores or nil
+# vkSignalSemaphore:                        resolved vkSignalSemaphore or nil
+# vkGetBufferDeviceAddress:                 resolved vkGetBufferDeviceAddress or nil
+# vkGetBufferOpaqueCaptureAddress:          resolved vkGetBufferOpaqueCaptureAddress or nil
+# vkGetDeviceMemoryOpaqueCaptureAddress:    resolved vkGetDeviceMemoryOpaqueCaptureAddress or nil
+# vkCmdDrawIndirectCount:                   resolved vkCmdDrawIndirectCount or nil
+# vkCmdDrawIndexedIndirectCount:            resolved vkCmdDrawIndexedIndirectCount or nil
+# vkCreateRenderPass2:                      resolved vkCreateRenderPass2 or nil
+# vkCmdBeginRenderPass2:                    resolved vkCmdBeginRenderPass2 or nil
+# vkCmdNextSubpass2:                        resolved vkCmdNextSubpass2 or nil
+# vkCmdEndRenderPass2:                      resolved vkCmdEndRenderPass2 or nil
+# vkCreatePrivateDataSlot:                  resolved vkCreatePrivateDataSlot or nil
+# vkDestroyPrivateDataSlot:                 resolved vkDestroyPrivateDataSlot or nil
+# vkSetPrivateData:                         resolved vkSetPrivateData or nil
+# vkGetPrivateData:                         resolved vkGetPrivateData or nil
+# vkCmdPipelineBarrier2:                    resolved vkCmdPipelineBarrier2 or nil
+# vkCmdWriteTimestamp2:                     resolved vkCmdWriteTimestamp2 or nil
+# vkQueueSubmit2:                           resolved vkQueueSubmit2 or nil
+# vkCmdCopyBuffer2:                         resolved vkCmdCopyBuffer2 or nil
+# vkCmdCopyImage2:                          resolved vkCmdCopyImage2 or nil
+# vkCmdCopyBufferToImage2:                  resolved vkCmdCopyBufferToImage2 or nil
+# vkCmdCopyImageToBuffer2:                  resolved vkCmdCopyImageToBuffer2 or nil
+# vkGetDeviceBufferMemoryRequirements:      resolved vkGetDeviceBufferMemoryRequirements or nil
+# vkGetDeviceImageMemoryRequirements:       resolved vkGetDeviceImageMemoryRequirements or nil
+# vkGetDeviceImageSparseMemoryRequirements: resolved vkGetDeviceImageSparseMemoryRequirements or nil
+# vkCmdSetEvent2:                           resolved vkCmdSetEvent2 or nil
+# vkCmdResetEvent2:                         resolved vkCmdResetEvent2 or nil
+# vkCmdWaitEvents2:                         resolved vkCmdWaitEvents2 or nil
+# vkCmdBlitImage2:                          resolved vkCmdBlitImage2 or nil
+# vkCmdResolveImage2:                       resolved vkCmdResolveImage2 or nil
+# vkCmdBeginRendering:                      resolved vkCmdBeginRendering or nil
+# vkCmdEndRendering:                        resolved vkCmdEndRendering or nil
+# vkCmdSetCullMode:                         resolved vkCmdSetCullMode or nil
+# vkCmdSetFrontFace:                        resolved vkCmdSetFrontFace or nil
+# vkCmdSetPrimitiveTopology:                resolved vkCmdSetPrimitiveTopology or nil
+# vkCmdSetViewportWithCount:                resolved vkCmdSetViewportWithCount or nil
+# vkCmdSetScissorWithCount:                 resolved vkCmdSetScissorWithCount or nil
+# vkCmdBindVertexBuffers2:                  resolved vkCmdBindVertexBuffers2 or nil
+# vkCmdSetDepthTestEnable:                  resolved vkCmdSetDepthTestEnable or nil
+# vkCmdSetDepthWriteEnable:                 resolved vkCmdSetDepthWriteEnable or nil
+# vkCmdSetDepthCompareOp:                   resolved vkCmdSetDepthCompareOp or nil
+# vkCmdSetDepthBoundsTestEnable:            resolved vkCmdSetDepthBoundsTestEnable or nil
+# vkCmdSetStencilTestEnable:                resolved vkCmdSetStencilTestEnable or nil
+# vkCmdSetStencilOp:                        resolved vkCmdSetStencilOp or nil
+# vkCmdSetRasterizerDiscardEnable:          resolved vkCmdSetRasterizerDiscardEnable or nil
+# vkCmdSetDepthBiasEnable:                  resolved vkCmdSetDepthBiasEnable or nil
+# vkCmdSetPrimitiveRestartEnable:           resolved vkCmdSetPrimitiveRestartEnable or nil
+# vkCreateSwapchainKHR:                     resolved vkCreateSwapchainKHR or nil
+# vkDestroySwapchainKHR:                    resolved vkDestroySwapchainKHR or nil
+# vkGetSwapchainImagesKHR:                  resolved vkGetSwapchainImagesKHR or nil
+# vkAcquireNextImageKHR:                    resolved vkAcquireNextImageKHR or nil
+# vkQueuePresentKHR:                        resolved vkQueuePresentKHR or nil
+# vkGetDeviceGroupPresentCapabilitiesKHR:   resolved vkGetDeviceGroupPresentCapabilitiesKHR or nil
+# vkGetDeviceGroupSurfacePresentModesKHR:   resolved vkGetDeviceGroupSurfacePresentModesKHR or nil
+# vkAcquireNextImage2KHR:                   resolved vkAcquireNextImage2KHR or nil
+# vkSetDebugUtilsObjectNameEXT:             resolved vkSetDebugUtilsObjectNameEXT or nil
+# vkSetDebugUtilsObjectTagEXT:              resolved vkSetDebugUtilsObjectTagEXT or nil
+# vkQueueBeginDebugUtilsLabelEXT:           resolved vkQueueBeginDebugUtilsLabelEXT or nil
+# vkQueueEndDebugUtilsLabelEXT:             resolved vkQueueEndDebugUtilsLabelEXT or nil
+# vkQueueInsertDebugUtilsLabelEXT:          resolved vkQueueInsertDebugUtilsLabelEXT or nil
+# vkCmdBeginDebugUtilsLabelEXT:             resolved vkCmdBeginDebugUtilsLabelEXT or nil
+# vkCmdEndDebugUtilsLabelEXT:               resolved vkCmdEndDebugUtilsLabelEXT or nil
+# vkCmdInsertDebugUtilsLabelEXT:            resolved vkCmdInsertDebugUtilsLabelEXT or nil
+pub rec DeviceDispatch {
+    vkGetDeviceProcAddr:                      PFN_vkGetDeviceProcAddr;
+    vkDestroyDevice:                          PFN_vkDestroyDevice;
+    vkGetDeviceQueue:                         PFN_vkGetDeviceQueue;
+    vkQueueSubmit:                            PFN_vkQueueSubmit;
+    vkQueueWaitIdle:                          PFN_vkQueueWaitIdle;
+    vkDeviceWaitIdle:                         PFN_vkDeviceWaitIdle;
+    vkAllocateMemory:                         PFN_vkAllocateMemory;
+    vkFreeMemory:                             PFN_vkFreeMemory;
+    vkMapMemory:                              PFN_vkMapMemory;
+    vkUnmapMemory:                            PFN_vkUnmapMemory;
+    vkFlushMappedMemoryRanges:                PFN_vkFlushMappedMemoryRanges;
+    vkInvalidateMappedMemoryRanges:           PFN_vkInvalidateMappedMemoryRanges;
+    vkGetDeviceMemoryCommitment:              PFN_vkGetDeviceMemoryCommitment;
+    vkBindBufferMemory:                       PFN_vkBindBufferMemory;
+    vkBindImageMemory:                        PFN_vkBindImageMemory;
+    vkGetBufferMemoryRequirements:            PFN_vkGetBufferMemoryRequirements;
+    vkGetImageMemoryRequirements:             PFN_vkGetImageMemoryRequirements;
+    vkGetImageSparseMemoryRequirements:       PFN_vkGetImageSparseMemoryRequirements;
+    vkQueueBindSparse:                        PFN_vkQueueBindSparse;
+    vkCreateFence:                            PFN_vkCreateFence;
+    vkDestroyFence:                           PFN_vkDestroyFence;
+    vkResetFences:                            PFN_vkResetFences;
+    vkGetFenceStatus:                         PFN_vkGetFenceStatus;
+    vkWaitForFences:                          PFN_vkWaitForFences;
+    vkCreateSemaphore:                        PFN_vkCreateSemaphore;
+    vkDestroySemaphore:                       PFN_vkDestroySemaphore;
+    vkCreateQueryPool:                        PFN_vkCreateQueryPool;
+    vkDestroyQueryPool:                       PFN_vkDestroyQueryPool;
+    vkGetQueryPoolResults:                    PFN_vkGetQueryPoolResults;
+    vkCreateBuffer:                           PFN_vkCreateBuffer;
+    vkDestroyBuffer:                          PFN_vkDestroyBuffer;
+    vkCreateImage:                            PFN_vkCreateImage;
+    vkDestroyImage:                           PFN_vkDestroyImage;
+    vkGetImageSubresourceLayout:              PFN_vkGetImageSubresourceLayout;
+    vkCreateImageView:                        PFN_vkCreateImageView;
+    vkDestroyImageView:                       PFN_vkDestroyImageView;
+    vkCreateCommandPool:                      PFN_vkCreateCommandPool;
+    vkDestroyCommandPool:                     PFN_vkDestroyCommandPool;
+    vkResetCommandPool:                       PFN_vkResetCommandPool;
+    vkAllocateCommandBuffers:                 PFN_vkAllocateCommandBuffers;
+    vkFreeCommandBuffers:                     PFN_vkFreeCommandBuffers;
+    vkBeginCommandBuffer:                     PFN_vkBeginCommandBuffer;
+    vkEndCommandBuffer:                       PFN_vkEndCommandBuffer;
+    vkResetCommandBuffer:                     PFN_vkResetCommandBuffer;
+    vkCmdCopyBuffer:                          PFN_vkCmdCopyBuffer;
+    vkCmdCopyImage:                           PFN_vkCmdCopyImage;
+    vkCmdCopyBufferToImage:                   PFN_vkCmdCopyBufferToImage;
+    vkCmdCopyImageToBuffer:                   PFN_vkCmdCopyImageToBuffer;
+    vkCmdUpdateBuffer:                        PFN_vkCmdUpdateBuffer;
+    vkCmdFillBuffer:                          PFN_vkCmdFillBuffer;
+    vkCmdPipelineBarrier:                     PFN_vkCmdPipelineBarrier;
+    vkCmdBeginQuery:                          PFN_vkCmdBeginQuery;
+    vkCmdEndQuery:                            PFN_vkCmdEndQuery;
+    vkCmdResetQueryPool:                      PFN_vkCmdResetQueryPool;
+    vkCmdWriteTimestamp:                      PFN_vkCmdWriteTimestamp;
+    vkCmdCopyQueryPoolResults:                PFN_vkCmdCopyQueryPoolResults;
+    vkCmdExecuteCommands:                     PFN_vkCmdExecuteCommands;
+    vkCreateEvent:                            PFN_vkCreateEvent;
+    vkDestroyEvent:                           PFN_vkDestroyEvent;
+    vkGetEventStatus:                         PFN_vkGetEventStatus;
+    vkSetEvent:                               PFN_vkSetEvent;
+    vkResetEvent:                             PFN_vkResetEvent;
+    vkCreateBufferView:                       PFN_vkCreateBufferView;
+    vkDestroyBufferView:                      PFN_vkDestroyBufferView;
+    vkCreateShaderModule:                     PFN_vkCreateShaderModule;
+    vkDestroyShaderModule:                    PFN_vkDestroyShaderModule;
+    vkCreatePipelineCache:                    PFN_vkCreatePipelineCache;
+    vkDestroyPipelineCache:                   PFN_vkDestroyPipelineCache;
+    vkGetPipelineCacheData:                   PFN_vkGetPipelineCacheData;
+    vkMergePipelineCaches:                    PFN_vkMergePipelineCaches;
+    vkCreateComputePipelines:                 PFN_vkCreateComputePipelines;
+    vkDestroyPipeline:                        PFN_vkDestroyPipeline;
+    vkCreatePipelineLayout:                   PFN_vkCreatePipelineLayout;
+    vkDestroyPipelineLayout:                  PFN_vkDestroyPipelineLayout;
+    vkCreateSampler:                          PFN_vkCreateSampler;
+    vkDestroySampler:                         PFN_vkDestroySampler;
+    vkCreateDescriptorSetLayout:              PFN_vkCreateDescriptorSetLayout;
+    vkDestroyDescriptorSetLayout:             PFN_vkDestroyDescriptorSetLayout;
+    vkCreateDescriptorPool:                   PFN_vkCreateDescriptorPool;
+    vkDestroyDescriptorPool:                  PFN_vkDestroyDescriptorPool;
+    vkResetDescriptorPool:                    PFN_vkResetDescriptorPool;
+    vkAllocateDescriptorSets:                 PFN_vkAllocateDescriptorSets;
+    vkFreeDescriptorSets:                     PFN_vkFreeDescriptorSets;
+    vkUpdateDescriptorSets:                   PFN_vkUpdateDescriptorSets;
+    vkCmdBindPipeline:                        PFN_vkCmdBindPipeline;
+    vkCmdBindDescriptorSets:                  PFN_vkCmdBindDescriptorSets;
+    vkCmdClearColorImage:                     PFN_vkCmdClearColorImage;
+    vkCmdDispatch:                            PFN_vkCmdDispatch;
+    vkCmdDispatchIndirect:                    PFN_vkCmdDispatchIndirect;
+    vkCmdSetEvent:                            PFN_vkCmdSetEvent;
+    vkCmdResetEvent:                          PFN_vkCmdResetEvent;
+    vkCmdWaitEvents:                          PFN_vkCmdWaitEvents;
+    vkCmdPushConstants:                       PFN_vkCmdPushConstants;
+    vkCreateGraphicsPipelines:                PFN_vkCreateGraphicsPipelines;
+    vkCreateFramebuffer:                      PFN_vkCreateFramebuffer;
+    vkDestroyFramebuffer:                     PFN_vkDestroyFramebuffer;
+    vkCreateRenderPass:                       PFN_vkCreateRenderPass;
+    vkDestroyRenderPass:                      PFN_vkDestroyRenderPass;
+    vkGetRenderAreaGranularity:               PFN_vkGetRenderAreaGranularity;
+    vkCmdSetViewport:                         PFN_vkCmdSetViewport;
+    vkCmdSetScissor:                          PFN_vkCmdSetScissor;
+    vkCmdSetLineWidth:                        PFN_vkCmdSetLineWidth;
+    vkCmdSetDepthBias:                        PFN_vkCmdSetDepthBias;
+    vkCmdSetBlendConstants:                   PFN_vkCmdSetBlendConstants;
+    vkCmdSetDepthBounds:                      PFN_vkCmdSetDepthBounds;
+    vkCmdSetStencilCompareMask:               PFN_vkCmdSetStencilCompareMask;
+    vkCmdSetStencilWriteMask:                 PFN_vkCmdSetStencilWriteMask;
+    vkCmdSetStencilReference:                 PFN_vkCmdSetStencilReference;
+    vkCmdBindIndexBuffer:                     PFN_vkCmdBindIndexBuffer;
+    vkCmdBindVertexBuffers:                   PFN_vkCmdBindVertexBuffers;
+    vkCmdDraw:                                PFN_vkCmdDraw;
+    vkCmdDrawIndexed:                         PFN_vkCmdDrawIndexed;
+    vkCmdDrawIndirect:                        PFN_vkCmdDrawIndirect;
+    vkCmdDrawIndexedIndirect:                 PFN_vkCmdDrawIndexedIndirect;
+    vkCmdBlitImage:                           PFN_vkCmdBlitImage;
+    vkCmdClearDepthStencilImage:              PFN_vkCmdClearDepthStencilImage;
+    vkCmdClearAttachments:                    PFN_vkCmdClearAttachments;
+    vkCmdResolveImage:                        PFN_vkCmdResolveImage;
+    vkCmdBeginRenderPass:                     PFN_vkCmdBeginRenderPass;
+    vkCmdNextSubpass:                         PFN_vkCmdNextSubpass;
+    vkCmdEndRenderPass:                       PFN_vkCmdEndRenderPass;
+    vkBindBufferMemory2:                      PFN_vkBindBufferMemory2;
+    vkBindImageMemory2:                       PFN_vkBindImageMemory2;
+    vkGetDeviceGroupPeerMemoryFeatures:       PFN_vkGetDeviceGroupPeerMemoryFeatures;
+    vkCmdSetDeviceMask:                       PFN_vkCmdSetDeviceMask;
+    vkGetImageMemoryRequirements2:            PFN_vkGetImageMemoryRequirements2;
+    vkGetBufferMemoryRequirements2:           PFN_vkGetBufferMemoryRequirements2;
+    vkGetImageSparseMemoryRequirements2:      PFN_vkGetImageSparseMemoryRequirements2;
+    vkTrimCommandPool:                        PFN_vkTrimCommandPool;
+    vkGetDeviceQueue2:                        PFN_vkGetDeviceQueue2;
+    vkCmdDispatchBase:                        PFN_vkCmdDispatchBase;
+    vkCreateDescriptorUpdateTemplate:         PFN_vkCreateDescriptorUpdateTemplate;
+    vkDestroyDescriptorUpdateTemplate:        PFN_vkDestroyDescriptorUpdateTemplate;
+    vkUpdateDescriptorSetWithTemplate:        PFN_vkUpdateDescriptorSetWithTemplate;
+    vkGetDescriptorSetLayoutSupport:          PFN_vkGetDescriptorSetLayoutSupport;
+    vkCreateSamplerYcbcrConversion:           PFN_vkCreateSamplerYcbcrConversion;
+    vkDestroySamplerYcbcrConversion:          PFN_vkDestroySamplerYcbcrConversion;
+    vkResetQueryPool:                         PFN_vkResetQueryPool;
+    vkGetSemaphoreCounterValue:               PFN_vkGetSemaphoreCounterValue;
+    vkWaitSemaphores:                         PFN_vkWaitSemaphores;
+    vkSignalSemaphore:                        PFN_vkSignalSemaphore;
+    vkGetBufferDeviceAddress:                 PFN_vkGetBufferDeviceAddress;
+    vkGetBufferOpaqueCaptureAddress:          PFN_vkGetBufferOpaqueCaptureAddress;
+    vkGetDeviceMemoryOpaqueCaptureAddress:    PFN_vkGetDeviceMemoryOpaqueCaptureAddress;
+    vkCmdDrawIndirectCount:                   PFN_vkCmdDrawIndirectCount;
+    vkCmdDrawIndexedIndirectCount:            PFN_vkCmdDrawIndexedIndirectCount;
+    vkCreateRenderPass2:                      PFN_vkCreateRenderPass2;
+    vkCmdBeginRenderPass2:                    PFN_vkCmdBeginRenderPass2;
+    vkCmdNextSubpass2:                        PFN_vkCmdNextSubpass2;
+    vkCmdEndRenderPass2:                      PFN_vkCmdEndRenderPass2;
+    vkCreatePrivateDataSlot:                  PFN_vkCreatePrivateDataSlot;
+    vkDestroyPrivateDataSlot:                 PFN_vkDestroyPrivateDataSlot;
+    vkSetPrivateData:                         PFN_vkSetPrivateData;
+    vkGetPrivateData:                         PFN_vkGetPrivateData;
+    vkCmdPipelineBarrier2:                    PFN_vkCmdPipelineBarrier2;
+    vkCmdWriteTimestamp2:                     PFN_vkCmdWriteTimestamp2;
+    vkQueueSubmit2:                           PFN_vkQueueSubmit2;
+    vkCmdCopyBuffer2:                         PFN_vkCmdCopyBuffer2;
+    vkCmdCopyImage2:                          PFN_vkCmdCopyImage2;
+    vkCmdCopyBufferToImage2:                  PFN_vkCmdCopyBufferToImage2;
+    vkCmdCopyImageToBuffer2:                  PFN_vkCmdCopyImageToBuffer2;
+    vkGetDeviceBufferMemoryRequirements:      PFN_vkGetDeviceBufferMemoryRequirements;
+    vkGetDeviceImageMemoryRequirements:       PFN_vkGetDeviceImageMemoryRequirements;
+    vkGetDeviceImageSparseMemoryRequirements: PFN_vkGetDeviceImageSparseMemoryRequirements;
+    vkCmdSetEvent2:                           PFN_vkCmdSetEvent2;
+    vkCmdResetEvent2:                         PFN_vkCmdResetEvent2;
+    vkCmdWaitEvents2:                         PFN_vkCmdWaitEvents2;
+    vkCmdBlitImage2:                          PFN_vkCmdBlitImage2;
+    vkCmdResolveImage2:                       PFN_vkCmdResolveImage2;
+    vkCmdBeginRendering:                      PFN_vkCmdBeginRendering;
+    vkCmdEndRendering:                        PFN_vkCmdEndRendering;
+    vkCmdSetCullMode:                         PFN_vkCmdSetCullMode;
+    vkCmdSetFrontFace:                        PFN_vkCmdSetFrontFace;
+    vkCmdSetPrimitiveTopology:                PFN_vkCmdSetPrimitiveTopology;
+    vkCmdSetViewportWithCount:                PFN_vkCmdSetViewportWithCount;
+    vkCmdSetScissorWithCount:                 PFN_vkCmdSetScissorWithCount;
+    vkCmdBindVertexBuffers2:                  PFN_vkCmdBindVertexBuffers2;
+    vkCmdSetDepthTestEnable:                  PFN_vkCmdSetDepthTestEnable;
+    vkCmdSetDepthWriteEnable:                 PFN_vkCmdSetDepthWriteEnable;
+    vkCmdSetDepthCompareOp:                   PFN_vkCmdSetDepthCompareOp;
+    vkCmdSetDepthBoundsTestEnable:            PFN_vkCmdSetDepthBoundsTestEnable;
+    vkCmdSetStencilTestEnable:                PFN_vkCmdSetStencilTestEnable;
+    vkCmdSetStencilOp:                        PFN_vkCmdSetStencilOp;
+    vkCmdSetRasterizerDiscardEnable:          PFN_vkCmdSetRasterizerDiscardEnable;
+    vkCmdSetDepthBiasEnable:                  PFN_vkCmdSetDepthBiasEnable;
+    vkCmdSetPrimitiveRestartEnable:           PFN_vkCmdSetPrimitiveRestartEnable;
+    vkCreateSwapchainKHR:                     PFN_vkCreateSwapchainKHR;
+    vkDestroySwapchainKHR:                    PFN_vkDestroySwapchainKHR;
+    vkGetSwapchainImagesKHR:                  PFN_vkGetSwapchainImagesKHR;
+    vkAcquireNextImageKHR:                    PFN_vkAcquireNextImageKHR;
+    vkQueuePresentKHR:                        PFN_vkQueuePresentKHR;
+    vkGetDeviceGroupPresentCapabilitiesKHR:   PFN_vkGetDeviceGroupPresentCapabilitiesKHR;
+    vkGetDeviceGroupSurfacePresentModesKHR:   PFN_vkGetDeviceGroupSurfacePresentModesKHR;
+    vkAcquireNextImage2KHR:                   PFN_vkAcquireNextImage2KHR;
+    vkSetDebugUtilsObjectNameEXT:             PFN_vkSetDebugUtilsObjectNameEXT;
+    vkSetDebugUtilsObjectTagEXT:              PFN_vkSetDebugUtilsObjectTagEXT;
+    vkQueueBeginDebugUtilsLabelEXT:           PFN_vkQueueBeginDebugUtilsLabelEXT;
+    vkQueueEndDebugUtilsLabelEXT:             PFN_vkQueueEndDebugUtilsLabelEXT;
+    vkQueueInsertDebugUtilsLabelEXT:          PFN_vkQueueInsertDebugUtilsLabelEXT;
+    vkCmdBeginDebugUtilsLabelEXT:             PFN_vkCmdBeginDebugUtilsLabelEXT;
+    vkCmdEndDebugUtilsLabelEXT:               PFN_vkCmdEndDebugUtilsLabelEXT;
+    vkCmdInsertDebugUtilsLabelEXT:            PFN_vkCmdInsertDebugUtilsLabelEXT;
+}
+
+# resolve the device-level commands through vkGetDeviceProcAddr, skipping the instance dispatch trampoline into a caller-owned table
+# ---
+# out:    caller-owned table to overwrite
+# gdpa:   the device's vkGetDeviceProcAddr
+# device: the created device to resolve against
+# ret:    number of commands resolved, with unavailable entries set to nil
+pub fun load_device_into(out: *DeviceDispatch, gdpa: GetDeviceProcAddr, device: ptr) i64 {
+    var n: i64 = 0;
+    out.vkGetDeviceProcAddr = gdpa(device, "vkGetDeviceProcAddr"):~PFN_vkGetDeviceProcAddr;
+    if (out.vkGetDeviceProcAddr != nil) { n = n + 1; }
+    out.vkDestroyDevice = gdpa(device, "vkDestroyDevice"):~PFN_vkDestroyDevice;
+    if (out.vkDestroyDevice != nil) { n = n + 1; }
+    out.vkGetDeviceQueue = gdpa(device, "vkGetDeviceQueue"):~PFN_vkGetDeviceQueue;
+    if (out.vkGetDeviceQueue != nil) { n = n + 1; }
+    out.vkQueueSubmit = gdpa(device, "vkQueueSubmit"):~PFN_vkQueueSubmit;
+    if (out.vkQueueSubmit != nil) { n = n + 1; }
+    out.vkQueueWaitIdle = gdpa(device, "vkQueueWaitIdle"):~PFN_vkQueueWaitIdle;
+    if (out.vkQueueWaitIdle != nil) { n = n + 1; }
+    out.vkDeviceWaitIdle = gdpa(device, "vkDeviceWaitIdle"):~PFN_vkDeviceWaitIdle;
+    if (out.vkDeviceWaitIdle != nil) { n = n + 1; }
+    out.vkAllocateMemory = gdpa(device, "vkAllocateMemory"):~PFN_vkAllocateMemory;
+    if (out.vkAllocateMemory != nil) { n = n + 1; }
+    out.vkFreeMemory = gdpa(device, "vkFreeMemory"):~PFN_vkFreeMemory;
+    if (out.vkFreeMemory != nil) { n = n + 1; }
+    out.vkMapMemory = gdpa(device, "vkMapMemory"):~PFN_vkMapMemory;
+    if (out.vkMapMemory != nil) { n = n + 1; }
+    out.vkUnmapMemory = gdpa(device, "vkUnmapMemory"):~PFN_vkUnmapMemory;
+    if (out.vkUnmapMemory != nil) { n = n + 1; }
+    out.vkFlushMappedMemoryRanges = gdpa(device, "vkFlushMappedMemoryRanges"):~PFN_vkFlushMappedMemoryRanges;
+    if (out.vkFlushMappedMemoryRanges != nil) { n = n + 1; }
+    out.vkInvalidateMappedMemoryRanges = gdpa(device, "vkInvalidateMappedMemoryRanges"):~PFN_vkInvalidateMappedMemoryRanges;
+    if (out.vkInvalidateMappedMemoryRanges != nil) { n = n + 1; }
+    out.vkGetDeviceMemoryCommitment = gdpa(device, "vkGetDeviceMemoryCommitment"):~PFN_vkGetDeviceMemoryCommitment;
+    if (out.vkGetDeviceMemoryCommitment != nil) { n = n + 1; }
+    out.vkBindBufferMemory = gdpa(device, "vkBindBufferMemory"):~PFN_vkBindBufferMemory;
+    if (out.vkBindBufferMemory != nil) { n = n + 1; }
+    out.vkBindImageMemory = gdpa(device, "vkBindImageMemory"):~PFN_vkBindImageMemory;
+    if (out.vkBindImageMemory != nil) { n = n + 1; }
+    out.vkGetBufferMemoryRequirements = gdpa(device, "vkGetBufferMemoryRequirements"):~PFN_vkGetBufferMemoryRequirements;
+    if (out.vkGetBufferMemoryRequirements != nil) { n = n + 1; }
+    out.vkGetImageMemoryRequirements = gdpa(device, "vkGetImageMemoryRequirements"):~PFN_vkGetImageMemoryRequirements;
+    if (out.vkGetImageMemoryRequirements != nil) { n = n + 1; }
+    out.vkGetImageSparseMemoryRequirements = gdpa(device, "vkGetImageSparseMemoryRequirements"):~PFN_vkGetImageSparseMemoryRequirements;
+    if (out.vkGetImageSparseMemoryRequirements != nil) { n = n + 1; }
+    out.vkQueueBindSparse = gdpa(device, "vkQueueBindSparse"):~PFN_vkQueueBindSparse;
+    if (out.vkQueueBindSparse != nil) { n = n + 1; }
+    out.vkCreateFence = gdpa(device, "vkCreateFence"):~PFN_vkCreateFence;
+    if (out.vkCreateFence != nil) { n = n + 1; }
+    out.vkDestroyFence = gdpa(device, "vkDestroyFence"):~PFN_vkDestroyFence;
+    if (out.vkDestroyFence != nil) { n = n + 1; }
+    out.vkResetFences = gdpa(device, "vkResetFences"):~PFN_vkResetFences;
+    if (out.vkResetFences != nil) { n = n + 1; }
+    out.vkGetFenceStatus = gdpa(device, "vkGetFenceStatus"):~PFN_vkGetFenceStatus;
+    if (out.vkGetFenceStatus != nil) { n = n + 1; }
+    out.vkWaitForFences = gdpa(device, "vkWaitForFences"):~PFN_vkWaitForFences;
+    if (out.vkWaitForFences != nil) { n = n + 1; }
+    out.vkCreateSemaphore = gdpa(device, "vkCreateSemaphore"):~PFN_vkCreateSemaphore;
+    if (out.vkCreateSemaphore != nil) { n = n + 1; }
+    out.vkDestroySemaphore = gdpa(device, "vkDestroySemaphore"):~PFN_vkDestroySemaphore;
+    if (out.vkDestroySemaphore != nil) { n = n + 1; }
+    out.vkCreateQueryPool = gdpa(device, "vkCreateQueryPool"):~PFN_vkCreateQueryPool;
+    if (out.vkCreateQueryPool != nil) { n = n + 1; }
+    out.vkDestroyQueryPool = gdpa(device, "vkDestroyQueryPool"):~PFN_vkDestroyQueryPool;
+    if (out.vkDestroyQueryPool != nil) { n = n + 1; }
+    out.vkGetQueryPoolResults = gdpa(device, "vkGetQueryPoolResults"):~PFN_vkGetQueryPoolResults;
+    if (out.vkGetQueryPoolResults != nil) { n = n + 1; }
+    out.vkCreateBuffer = gdpa(device, "vkCreateBuffer"):~PFN_vkCreateBuffer;
+    if (out.vkCreateBuffer != nil) { n = n + 1; }
+    out.vkDestroyBuffer = gdpa(device, "vkDestroyBuffer"):~PFN_vkDestroyBuffer;
+    if (out.vkDestroyBuffer != nil) { n = n + 1; }
+    out.vkCreateImage = gdpa(device, "vkCreateImage"):~PFN_vkCreateImage;
+    if (out.vkCreateImage != nil) { n = n + 1; }
+    out.vkDestroyImage = gdpa(device, "vkDestroyImage"):~PFN_vkDestroyImage;
+    if (out.vkDestroyImage != nil) { n = n + 1; }
+    out.vkGetImageSubresourceLayout = gdpa(device, "vkGetImageSubresourceLayout"):~PFN_vkGetImageSubresourceLayout;
+    if (out.vkGetImageSubresourceLayout != nil) { n = n + 1; }
+    out.vkCreateImageView = gdpa(device, "vkCreateImageView"):~PFN_vkCreateImageView;
+    if (out.vkCreateImageView != nil) { n = n + 1; }
+    out.vkDestroyImageView = gdpa(device, "vkDestroyImageView"):~PFN_vkDestroyImageView;
+    if (out.vkDestroyImageView != nil) { n = n + 1; }
+    out.vkCreateCommandPool = gdpa(device, "vkCreateCommandPool"):~PFN_vkCreateCommandPool;
+    if (out.vkCreateCommandPool != nil) { n = n + 1; }
+    out.vkDestroyCommandPool = gdpa(device, "vkDestroyCommandPool"):~PFN_vkDestroyCommandPool;
+    if (out.vkDestroyCommandPool != nil) { n = n + 1; }
+    out.vkResetCommandPool = gdpa(device, "vkResetCommandPool"):~PFN_vkResetCommandPool;
+    if (out.vkResetCommandPool != nil) { n = n + 1; }
+    out.vkAllocateCommandBuffers = gdpa(device, "vkAllocateCommandBuffers"):~PFN_vkAllocateCommandBuffers;
+    if (out.vkAllocateCommandBuffers != nil) { n = n + 1; }
+    out.vkFreeCommandBuffers = gdpa(device, "vkFreeCommandBuffers"):~PFN_vkFreeCommandBuffers;
+    if (out.vkFreeCommandBuffers != nil) { n = n + 1; }
+    out.vkBeginCommandBuffer = gdpa(device, "vkBeginCommandBuffer"):~PFN_vkBeginCommandBuffer;
+    if (out.vkBeginCommandBuffer != nil) { n = n + 1; }
+    out.vkEndCommandBuffer = gdpa(device, "vkEndCommandBuffer"):~PFN_vkEndCommandBuffer;
+    if (out.vkEndCommandBuffer != nil) { n = n + 1; }
+    out.vkResetCommandBuffer = gdpa(device, "vkResetCommandBuffer"):~PFN_vkResetCommandBuffer;
+    if (out.vkResetCommandBuffer != nil) { n = n + 1; }
+    out.vkCmdCopyBuffer = gdpa(device, "vkCmdCopyBuffer"):~PFN_vkCmdCopyBuffer;
+    if (out.vkCmdCopyBuffer != nil) { n = n + 1; }
+    out.vkCmdCopyImage = gdpa(device, "vkCmdCopyImage"):~PFN_vkCmdCopyImage;
+    if (out.vkCmdCopyImage != nil) { n = n + 1; }
+    out.vkCmdCopyBufferToImage = gdpa(device, "vkCmdCopyBufferToImage"):~PFN_vkCmdCopyBufferToImage;
+    if (out.vkCmdCopyBufferToImage != nil) { n = n + 1; }
+    out.vkCmdCopyImageToBuffer = gdpa(device, "vkCmdCopyImageToBuffer"):~PFN_vkCmdCopyImageToBuffer;
+    if (out.vkCmdCopyImageToBuffer != nil) { n = n + 1; }
+    out.vkCmdUpdateBuffer = gdpa(device, "vkCmdUpdateBuffer"):~PFN_vkCmdUpdateBuffer;
+    if (out.vkCmdUpdateBuffer != nil) { n = n + 1; }
+    out.vkCmdFillBuffer = gdpa(device, "vkCmdFillBuffer"):~PFN_vkCmdFillBuffer;
+    if (out.vkCmdFillBuffer != nil) { n = n + 1; }
+    out.vkCmdPipelineBarrier = gdpa(device, "vkCmdPipelineBarrier"):~PFN_vkCmdPipelineBarrier;
+    if (out.vkCmdPipelineBarrier != nil) { n = n + 1; }
+    out.vkCmdBeginQuery = gdpa(device, "vkCmdBeginQuery"):~PFN_vkCmdBeginQuery;
+    if (out.vkCmdBeginQuery != nil) { n = n + 1; }
+    out.vkCmdEndQuery = gdpa(device, "vkCmdEndQuery"):~PFN_vkCmdEndQuery;
+    if (out.vkCmdEndQuery != nil) { n = n + 1; }
+    out.vkCmdResetQueryPool = gdpa(device, "vkCmdResetQueryPool"):~PFN_vkCmdResetQueryPool;
+    if (out.vkCmdResetQueryPool != nil) { n = n + 1; }
+    out.vkCmdWriteTimestamp = gdpa(device, "vkCmdWriteTimestamp"):~PFN_vkCmdWriteTimestamp;
+    if (out.vkCmdWriteTimestamp != nil) { n = n + 1; }
+    out.vkCmdCopyQueryPoolResults = gdpa(device, "vkCmdCopyQueryPoolResults"):~PFN_vkCmdCopyQueryPoolResults;
+    if (out.vkCmdCopyQueryPoolResults != nil) { n = n + 1; }
+    out.vkCmdExecuteCommands = gdpa(device, "vkCmdExecuteCommands"):~PFN_vkCmdExecuteCommands;
+    if (out.vkCmdExecuteCommands != nil) { n = n + 1; }
+    out.vkCreateEvent = gdpa(device, "vkCreateEvent"):~PFN_vkCreateEvent;
+    if (out.vkCreateEvent != nil) { n = n + 1; }
+    out.vkDestroyEvent = gdpa(device, "vkDestroyEvent"):~PFN_vkDestroyEvent;
+    if (out.vkDestroyEvent != nil) { n = n + 1; }
+    out.vkGetEventStatus = gdpa(device, "vkGetEventStatus"):~PFN_vkGetEventStatus;
+    if (out.vkGetEventStatus != nil) { n = n + 1; }
+    out.vkSetEvent = gdpa(device, "vkSetEvent"):~PFN_vkSetEvent;
+    if (out.vkSetEvent != nil) { n = n + 1; }
+    out.vkResetEvent = gdpa(device, "vkResetEvent"):~PFN_vkResetEvent;
+    if (out.vkResetEvent != nil) { n = n + 1; }
+    out.vkCreateBufferView = gdpa(device, "vkCreateBufferView"):~PFN_vkCreateBufferView;
+    if (out.vkCreateBufferView != nil) { n = n + 1; }
+    out.vkDestroyBufferView = gdpa(device, "vkDestroyBufferView"):~PFN_vkDestroyBufferView;
+    if (out.vkDestroyBufferView != nil) { n = n + 1; }
+    out.vkCreateShaderModule = gdpa(device, "vkCreateShaderModule"):~PFN_vkCreateShaderModule;
+    if (out.vkCreateShaderModule != nil) { n = n + 1; }
+    out.vkDestroyShaderModule = gdpa(device, "vkDestroyShaderModule"):~PFN_vkDestroyShaderModule;
+    if (out.vkDestroyShaderModule != nil) { n = n + 1; }
+    out.vkCreatePipelineCache = gdpa(device, "vkCreatePipelineCache"):~PFN_vkCreatePipelineCache;
+    if (out.vkCreatePipelineCache != nil) { n = n + 1; }
+    out.vkDestroyPipelineCache = gdpa(device, "vkDestroyPipelineCache"):~PFN_vkDestroyPipelineCache;
+    if (out.vkDestroyPipelineCache != nil) { n = n + 1; }
+    out.vkGetPipelineCacheData = gdpa(device, "vkGetPipelineCacheData"):~PFN_vkGetPipelineCacheData;
+    if (out.vkGetPipelineCacheData != nil) { n = n + 1; }
+    out.vkMergePipelineCaches = gdpa(device, "vkMergePipelineCaches"):~PFN_vkMergePipelineCaches;
+    if (out.vkMergePipelineCaches != nil) { n = n + 1; }
+    out.vkCreateComputePipelines = gdpa(device, "vkCreateComputePipelines"):~PFN_vkCreateComputePipelines;
+    if (out.vkCreateComputePipelines != nil) { n = n + 1; }
+    out.vkDestroyPipeline = gdpa(device, "vkDestroyPipeline"):~PFN_vkDestroyPipeline;
+    if (out.vkDestroyPipeline != nil) { n = n + 1; }
+    out.vkCreatePipelineLayout = gdpa(device, "vkCreatePipelineLayout"):~PFN_vkCreatePipelineLayout;
+    if (out.vkCreatePipelineLayout != nil) { n = n + 1; }
+    out.vkDestroyPipelineLayout = gdpa(device, "vkDestroyPipelineLayout"):~PFN_vkDestroyPipelineLayout;
+    if (out.vkDestroyPipelineLayout != nil) { n = n + 1; }
+    out.vkCreateSampler = gdpa(device, "vkCreateSampler"):~PFN_vkCreateSampler;
+    if (out.vkCreateSampler != nil) { n = n + 1; }
+    out.vkDestroySampler = gdpa(device, "vkDestroySampler"):~PFN_vkDestroySampler;
+    if (out.vkDestroySampler != nil) { n = n + 1; }
+    out.vkCreateDescriptorSetLayout = gdpa(device, "vkCreateDescriptorSetLayout"):~PFN_vkCreateDescriptorSetLayout;
+    if (out.vkCreateDescriptorSetLayout != nil) { n = n + 1; }
+    out.vkDestroyDescriptorSetLayout = gdpa(device, "vkDestroyDescriptorSetLayout"):~PFN_vkDestroyDescriptorSetLayout;
+    if (out.vkDestroyDescriptorSetLayout != nil) { n = n + 1; }
+    out.vkCreateDescriptorPool = gdpa(device, "vkCreateDescriptorPool"):~PFN_vkCreateDescriptorPool;
+    if (out.vkCreateDescriptorPool != nil) { n = n + 1; }
+    out.vkDestroyDescriptorPool = gdpa(device, "vkDestroyDescriptorPool"):~PFN_vkDestroyDescriptorPool;
+    if (out.vkDestroyDescriptorPool != nil) { n = n + 1; }
+    out.vkResetDescriptorPool = gdpa(device, "vkResetDescriptorPool"):~PFN_vkResetDescriptorPool;
+    if (out.vkResetDescriptorPool != nil) { n = n + 1; }
+    out.vkAllocateDescriptorSets = gdpa(device, "vkAllocateDescriptorSets"):~PFN_vkAllocateDescriptorSets;
+    if (out.vkAllocateDescriptorSets != nil) { n = n + 1; }
+    out.vkFreeDescriptorSets = gdpa(device, "vkFreeDescriptorSets"):~PFN_vkFreeDescriptorSets;
+    if (out.vkFreeDescriptorSets != nil) { n = n + 1; }
+    out.vkUpdateDescriptorSets = gdpa(device, "vkUpdateDescriptorSets"):~PFN_vkUpdateDescriptorSets;
+    if (out.vkUpdateDescriptorSets != nil) { n = n + 1; }
+    out.vkCmdBindPipeline = gdpa(device, "vkCmdBindPipeline"):~PFN_vkCmdBindPipeline;
+    if (out.vkCmdBindPipeline != nil) { n = n + 1; }
+    out.vkCmdBindDescriptorSets = gdpa(device, "vkCmdBindDescriptorSets"):~PFN_vkCmdBindDescriptorSets;
+    if (out.vkCmdBindDescriptorSets != nil) { n = n + 1; }
+    out.vkCmdClearColorImage = gdpa(device, "vkCmdClearColorImage"):~PFN_vkCmdClearColorImage;
+    if (out.vkCmdClearColorImage != nil) { n = n + 1; }
+    out.vkCmdDispatch = gdpa(device, "vkCmdDispatch"):~PFN_vkCmdDispatch;
+    if (out.vkCmdDispatch != nil) { n = n + 1; }
+    out.vkCmdDispatchIndirect = gdpa(device, "vkCmdDispatchIndirect"):~PFN_vkCmdDispatchIndirect;
+    if (out.vkCmdDispatchIndirect != nil) { n = n + 1; }
+    out.vkCmdSetEvent = gdpa(device, "vkCmdSetEvent"):~PFN_vkCmdSetEvent;
+    if (out.vkCmdSetEvent != nil) { n = n + 1; }
+    out.vkCmdResetEvent = gdpa(device, "vkCmdResetEvent"):~PFN_vkCmdResetEvent;
+    if (out.vkCmdResetEvent != nil) { n = n + 1; }
+    out.vkCmdWaitEvents = gdpa(device, "vkCmdWaitEvents"):~PFN_vkCmdWaitEvents;
+    if (out.vkCmdWaitEvents != nil) { n = n + 1; }
+    out.vkCmdPushConstants = gdpa(device, "vkCmdPushConstants"):~PFN_vkCmdPushConstants;
+    if (out.vkCmdPushConstants != nil) { n = n + 1; }
+    out.vkCreateGraphicsPipelines = gdpa(device, "vkCreateGraphicsPipelines"):~PFN_vkCreateGraphicsPipelines;
+    if (out.vkCreateGraphicsPipelines != nil) { n = n + 1; }
+    out.vkCreateFramebuffer = gdpa(device, "vkCreateFramebuffer"):~PFN_vkCreateFramebuffer;
+    if (out.vkCreateFramebuffer != nil) { n = n + 1; }
+    out.vkDestroyFramebuffer = gdpa(device, "vkDestroyFramebuffer"):~PFN_vkDestroyFramebuffer;
+    if (out.vkDestroyFramebuffer != nil) { n = n + 1; }
+    out.vkCreateRenderPass = gdpa(device, "vkCreateRenderPass"):~PFN_vkCreateRenderPass;
+    if (out.vkCreateRenderPass != nil) { n = n + 1; }
+    out.vkDestroyRenderPass = gdpa(device, "vkDestroyRenderPass"):~PFN_vkDestroyRenderPass;
+    if (out.vkDestroyRenderPass != nil) { n = n + 1; }
+    out.vkGetRenderAreaGranularity = gdpa(device, "vkGetRenderAreaGranularity"):~PFN_vkGetRenderAreaGranularity;
+    if (out.vkGetRenderAreaGranularity != nil) { n = n + 1; }
+    out.vkCmdSetViewport = gdpa(device, "vkCmdSetViewport"):~PFN_vkCmdSetViewport;
+    if (out.vkCmdSetViewport != nil) { n = n + 1; }
+    out.vkCmdSetScissor = gdpa(device, "vkCmdSetScissor"):~PFN_vkCmdSetScissor;
+    if (out.vkCmdSetScissor != nil) { n = n + 1; }
+    out.vkCmdSetLineWidth = gdpa(device, "vkCmdSetLineWidth"):~PFN_vkCmdSetLineWidth;
+    if (out.vkCmdSetLineWidth != nil) { n = n + 1; }
+    out.vkCmdSetDepthBias = gdpa(device, "vkCmdSetDepthBias"):~PFN_vkCmdSetDepthBias;
+    if (out.vkCmdSetDepthBias != nil) { n = n + 1; }
+    out.vkCmdSetBlendConstants = gdpa(device, "vkCmdSetBlendConstants"):~PFN_vkCmdSetBlendConstants;
+    if (out.vkCmdSetBlendConstants != nil) { n = n + 1; }
+    out.vkCmdSetDepthBounds = gdpa(device, "vkCmdSetDepthBounds"):~PFN_vkCmdSetDepthBounds;
+    if (out.vkCmdSetDepthBounds != nil) { n = n + 1; }
+    out.vkCmdSetStencilCompareMask = gdpa(device, "vkCmdSetStencilCompareMask"):~PFN_vkCmdSetStencilCompareMask;
+    if (out.vkCmdSetStencilCompareMask != nil) { n = n + 1; }
+    out.vkCmdSetStencilWriteMask = gdpa(device, "vkCmdSetStencilWriteMask"):~PFN_vkCmdSetStencilWriteMask;
+    if (out.vkCmdSetStencilWriteMask != nil) { n = n + 1; }
+    out.vkCmdSetStencilReference = gdpa(device, "vkCmdSetStencilReference"):~PFN_vkCmdSetStencilReference;
+    if (out.vkCmdSetStencilReference != nil) { n = n + 1; }
+    out.vkCmdBindIndexBuffer = gdpa(device, "vkCmdBindIndexBuffer"):~PFN_vkCmdBindIndexBuffer;
+    if (out.vkCmdBindIndexBuffer != nil) { n = n + 1; }
+    out.vkCmdBindVertexBuffers = gdpa(device, "vkCmdBindVertexBuffers"):~PFN_vkCmdBindVertexBuffers;
+    if (out.vkCmdBindVertexBuffers != nil) { n = n + 1; }
+    out.vkCmdDraw = gdpa(device, "vkCmdDraw"):~PFN_vkCmdDraw;
+    if (out.vkCmdDraw != nil) { n = n + 1; }
+    out.vkCmdDrawIndexed = gdpa(device, "vkCmdDrawIndexed"):~PFN_vkCmdDrawIndexed;
+    if (out.vkCmdDrawIndexed != nil) { n = n + 1; }
+    out.vkCmdDrawIndirect = gdpa(device, "vkCmdDrawIndirect"):~PFN_vkCmdDrawIndirect;
+    if (out.vkCmdDrawIndirect != nil) { n = n + 1; }
+    out.vkCmdDrawIndexedIndirect = gdpa(device, "vkCmdDrawIndexedIndirect"):~PFN_vkCmdDrawIndexedIndirect;
+    if (out.vkCmdDrawIndexedIndirect != nil) { n = n + 1; }
+    out.vkCmdBlitImage = gdpa(device, "vkCmdBlitImage"):~PFN_vkCmdBlitImage;
+    if (out.vkCmdBlitImage != nil) { n = n + 1; }
+    out.vkCmdClearDepthStencilImage = gdpa(device, "vkCmdClearDepthStencilImage"):~PFN_vkCmdClearDepthStencilImage;
+    if (out.vkCmdClearDepthStencilImage != nil) { n = n + 1; }
+    out.vkCmdClearAttachments = gdpa(device, "vkCmdClearAttachments"):~PFN_vkCmdClearAttachments;
+    if (out.vkCmdClearAttachments != nil) { n = n + 1; }
+    out.vkCmdResolveImage = gdpa(device, "vkCmdResolveImage"):~PFN_vkCmdResolveImage;
+    if (out.vkCmdResolveImage != nil) { n = n + 1; }
+    out.vkCmdBeginRenderPass = gdpa(device, "vkCmdBeginRenderPass"):~PFN_vkCmdBeginRenderPass;
+    if (out.vkCmdBeginRenderPass != nil) { n = n + 1; }
+    out.vkCmdNextSubpass = gdpa(device, "vkCmdNextSubpass"):~PFN_vkCmdNextSubpass;
+    if (out.vkCmdNextSubpass != nil) { n = n + 1; }
+    out.vkCmdEndRenderPass = gdpa(device, "vkCmdEndRenderPass"):~PFN_vkCmdEndRenderPass;
+    if (out.vkCmdEndRenderPass != nil) { n = n + 1; }
+    out.vkBindBufferMemory2 = gdpa(device, "vkBindBufferMemory2"):~PFN_vkBindBufferMemory2;
+    if (out.vkBindBufferMemory2 != nil) { n = n + 1; }
+    out.vkBindImageMemory2 = gdpa(device, "vkBindImageMemory2"):~PFN_vkBindImageMemory2;
+    if (out.vkBindImageMemory2 != nil) { n = n + 1; }
+    out.vkGetDeviceGroupPeerMemoryFeatures = gdpa(device, "vkGetDeviceGroupPeerMemoryFeatures"):~PFN_vkGetDeviceGroupPeerMemoryFeatures;
+    if (out.vkGetDeviceGroupPeerMemoryFeatures != nil) { n = n + 1; }
+    out.vkCmdSetDeviceMask = gdpa(device, "vkCmdSetDeviceMask"):~PFN_vkCmdSetDeviceMask;
+    if (out.vkCmdSetDeviceMask != nil) { n = n + 1; }
+    out.vkGetImageMemoryRequirements2 = gdpa(device, "vkGetImageMemoryRequirements2"):~PFN_vkGetImageMemoryRequirements2;
+    if (out.vkGetImageMemoryRequirements2 != nil) { n = n + 1; }
+    out.vkGetBufferMemoryRequirements2 = gdpa(device, "vkGetBufferMemoryRequirements2"):~PFN_vkGetBufferMemoryRequirements2;
+    if (out.vkGetBufferMemoryRequirements2 != nil) { n = n + 1; }
+    out.vkGetImageSparseMemoryRequirements2 = gdpa(device, "vkGetImageSparseMemoryRequirements2"):~PFN_vkGetImageSparseMemoryRequirements2;
+    if (out.vkGetImageSparseMemoryRequirements2 != nil) { n = n + 1; }
+    out.vkTrimCommandPool = gdpa(device, "vkTrimCommandPool"):~PFN_vkTrimCommandPool;
+    if (out.vkTrimCommandPool != nil) { n = n + 1; }
+    out.vkGetDeviceQueue2 = gdpa(device, "vkGetDeviceQueue2"):~PFN_vkGetDeviceQueue2;
+    if (out.vkGetDeviceQueue2 != nil) { n = n + 1; }
+    out.vkCmdDispatchBase = gdpa(device, "vkCmdDispatchBase"):~PFN_vkCmdDispatchBase;
+    if (out.vkCmdDispatchBase != nil) { n = n + 1; }
+    out.vkCreateDescriptorUpdateTemplate = gdpa(device, "vkCreateDescriptorUpdateTemplate"):~PFN_vkCreateDescriptorUpdateTemplate;
+    if (out.vkCreateDescriptorUpdateTemplate != nil) { n = n + 1; }
+    out.vkDestroyDescriptorUpdateTemplate = gdpa(device, "vkDestroyDescriptorUpdateTemplate"):~PFN_vkDestroyDescriptorUpdateTemplate;
+    if (out.vkDestroyDescriptorUpdateTemplate != nil) { n = n + 1; }
+    out.vkUpdateDescriptorSetWithTemplate = gdpa(device, "vkUpdateDescriptorSetWithTemplate"):~PFN_vkUpdateDescriptorSetWithTemplate;
+    if (out.vkUpdateDescriptorSetWithTemplate != nil) { n = n + 1; }
+    out.vkGetDescriptorSetLayoutSupport = gdpa(device, "vkGetDescriptorSetLayoutSupport"):~PFN_vkGetDescriptorSetLayoutSupport;
+    if (out.vkGetDescriptorSetLayoutSupport != nil) { n = n + 1; }
+    out.vkCreateSamplerYcbcrConversion = gdpa(device, "vkCreateSamplerYcbcrConversion"):~PFN_vkCreateSamplerYcbcrConversion;
+    if (out.vkCreateSamplerYcbcrConversion != nil) { n = n + 1; }
+    out.vkDestroySamplerYcbcrConversion = gdpa(device, "vkDestroySamplerYcbcrConversion"):~PFN_vkDestroySamplerYcbcrConversion;
+    if (out.vkDestroySamplerYcbcrConversion != nil) { n = n + 1; }
+    out.vkResetQueryPool = gdpa(device, "vkResetQueryPool"):~PFN_vkResetQueryPool;
+    if (out.vkResetQueryPool != nil) { n = n + 1; }
+    out.vkGetSemaphoreCounterValue = gdpa(device, "vkGetSemaphoreCounterValue"):~PFN_vkGetSemaphoreCounterValue;
+    if (out.vkGetSemaphoreCounterValue != nil) { n = n + 1; }
+    out.vkWaitSemaphores = gdpa(device, "vkWaitSemaphores"):~PFN_vkWaitSemaphores;
+    if (out.vkWaitSemaphores != nil) { n = n + 1; }
+    out.vkSignalSemaphore = gdpa(device, "vkSignalSemaphore"):~PFN_vkSignalSemaphore;
+    if (out.vkSignalSemaphore != nil) { n = n + 1; }
+    out.vkGetBufferDeviceAddress = gdpa(device, "vkGetBufferDeviceAddress"):~PFN_vkGetBufferDeviceAddress;
+    if (out.vkGetBufferDeviceAddress != nil) { n = n + 1; }
+    out.vkGetBufferOpaqueCaptureAddress = gdpa(device, "vkGetBufferOpaqueCaptureAddress"):~PFN_vkGetBufferOpaqueCaptureAddress;
+    if (out.vkGetBufferOpaqueCaptureAddress != nil) { n = n + 1; }
+    out.vkGetDeviceMemoryOpaqueCaptureAddress = gdpa(device, "vkGetDeviceMemoryOpaqueCaptureAddress"):~PFN_vkGetDeviceMemoryOpaqueCaptureAddress;
+    if (out.vkGetDeviceMemoryOpaqueCaptureAddress != nil) { n = n + 1; }
+    out.vkCmdDrawIndirectCount = gdpa(device, "vkCmdDrawIndirectCount"):~PFN_vkCmdDrawIndirectCount;
+    if (out.vkCmdDrawIndirectCount != nil) { n = n + 1; }
+    out.vkCmdDrawIndexedIndirectCount = gdpa(device, "vkCmdDrawIndexedIndirectCount"):~PFN_vkCmdDrawIndexedIndirectCount;
+    if (out.vkCmdDrawIndexedIndirectCount != nil) { n = n + 1; }
+    out.vkCreateRenderPass2 = gdpa(device, "vkCreateRenderPass2"):~PFN_vkCreateRenderPass2;
+    if (out.vkCreateRenderPass2 != nil) { n = n + 1; }
+    out.vkCmdBeginRenderPass2 = gdpa(device, "vkCmdBeginRenderPass2"):~PFN_vkCmdBeginRenderPass2;
+    if (out.vkCmdBeginRenderPass2 != nil) { n = n + 1; }
+    out.vkCmdNextSubpass2 = gdpa(device, "vkCmdNextSubpass2"):~PFN_vkCmdNextSubpass2;
+    if (out.vkCmdNextSubpass2 != nil) { n = n + 1; }
+    out.vkCmdEndRenderPass2 = gdpa(device, "vkCmdEndRenderPass2"):~PFN_vkCmdEndRenderPass2;
+    if (out.vkCmdEndRenderPass2 != nil) { n = n + 1; }
+    out.vkCreatePrivateDataSlot = gdpa(device, "vkCreatePrivateDataSlot"):~PFN_vkCreatePrivateDataSlot;
+    if (out.vkCreatePrivateDataSlot != nil) { n = n + 1; }
+    out.vkDestroyPrivateDataSlot = gdpa(device, "vkDestroyPrivateDataSlot"):~PFN_vkDestroyPrivateDataSlot;
+    if (out.vkDestroyPrivateDataSlot != nil) { n = n + 1; }
+    out.vkSetPrivateData = gdpa(device, "vkSetPrivateData"):~PFN_vkSetPrivateData;
+    if (out.vkSetPrivateData != nil) { n = n + 1; }
+    out.vkGetPrivateData = gdpa(device, "vkGetPrivateData"):~PFN_vkGetPrivateData;
+    if (out.vkGetPrivateData != nil) { n = n + 1; }
+    out.vkCmdPipelineBarrier2 = gdpa(device, "vkCmdPipelineBarrier2"):~PFN_vkCmdPipelineBarrier2;
+    if (out.vkCmdPipelineBarrier2 != nil) { n = n + 1; }
+    out.vkCmdWriteTimestamp2 = gdpa(device, "vkCmdWriteTimestamp2"):~PFN_vkCmdWriteTimestamp2;
+    if (out.vkCmdWriteTimestamp2 != nil) { n = n + 1; }
+    out.vkQueueSubmit2 = gdpa(device, "vkQueueSubmit2"):~PFN_vkQueueSubmit2;
+    if (out.vkQueueSubmit2 != nil) { n = n + 1; }
+    out.vkCmdCopyBuffer2 = gdpa(device, "vkCmdCopyBuffer2"):~PFN_vkCmdCopyBuffer2;
+    if (out.vkCmdCopyBuffer2 != nil) { n = n + 1; }
+    out.vkCmdCopyImage2 = gdpa(device, "vkCmdCopyImage2"):~PFN_vkCmdCopyImage2;
+    if (out.vkCmdCopyImage2 != nil) { n = n + 1; }
+    out.vkCmdCopyBufferToImage2 = gdpa(device, "vkCmdCopyBufferToImage2"):~PFN_vkCmdCopyBufferToImage2;
+    if (out.vkCmdCopyBufferToImage2 != nil) { n = n + 1; }
+    out.vkCmdCopyImageToBuffer2 = gdpa(device, "vkCmdCopyImageToBuffer2"):~PFN_vkCmdCopyImageToBuffer2;
+    if (out.vkCmdCopyImageToBuffer2 != nil) { n = n + 1; }
+    out.vkGetDeviceBufferMemoryRequirements = gdpa(device, "vkGetDeviceBufferMemoryRequirements"):~PFN_vkGetDeviceBufferMemoryRequirements;
+    if (out.vkGetDeviceBufferMemoryRequirements != nil) { n = n + 1; }
+    out.vkGetDeviceImageMemoryRequirements = gdpa(device, "vkGetDeviceImageMemoryRequirements"):~PFN_vkGetDeviceImageMemoryRequirements;
+    if (out.vkGetDeviceImageMemoryRequirements != nil) { n = n + 1; }
+    out.vkGetDeviceImageSparseMemoryRequirements = gdpa(device, "vkGetDeviceImageSparseMemoryRequirements"):~PFN_vkGetDeviceImageSparseMemoryRequirements;
+    if (out.vkGetDeviceImageSparseMemoryRequirements != nil) { n = n + 1; }
+    out.vkCmdSetEvent2 = gdpa(device, "vkCmdSetEvent2"):~PFN_vkCmdSetEvent2;
+    if (out.vkCmdSetEvent2 != nil) { n = n + 1; }
+    out.vkCmdResetEvent2 = gdpa(device, "vkCmdResetEvent2"):~PFN_vkCmdResetEvent2;
+    if (out.vkCmdResetEvent2 != nil) { n = n + 1; }
+    out.vkCmdWaitEvents2 = gdpa(device, "vkCmdWaitEvents2"):~PFN_vkCmdWaitEvents2;
+    if (out.vkCmdWaitEvents2 != nil) { n = n + 1; }
+    out.vkCmdBlitImage2 = gdpa(device, "vkCmdBlitImage2"):~PFN_vkCmdBlitImage2;
+    if (out.vkCmdBlitImage2 != nil) { n = n + 1; }
+    out.vkCmdResolveImage2 = gdpa(device, "vkCmdResolveImage2"):~PFN_vkCmdResolveImage2;
+    if (out.vkCmdResolveImage2 != nil) { n = n + 1; }
+    out.vkCmdBeginRendering = gdpa(device, "vkCmdBeginRendering"):~PFN_vkCmdBeginRendering;
+    if (out.vkCmdBeginRendering != nil) { n = n + 1; }
+    out.vkCmdEndRendering = gdpa(device, "vkCmdEndRendering"):~PFN_vkCmdEndRendering;
+    if (out.vkCmdEndRendering != nil) { n = n + 1; }
+    out.vkCmdSetCullMode = gdpa(device, "vkCmdSetCullMode"):~PFN_vkCmdSetCullMode;
+    if (out.vkCmdSetCullMode != nil) { n = n + 1; }
+    out.vkCmdSetFrontFace = gdpa(device, "vkCmdSetFrontFace"):~PFN_vkCmdSetFrontFace;
+    if (out.vkCmdSetFrontFace != nil) { n = n + 1; }
+    out.vkCmdSetPrimitiveTopology = gdpa(device, "vkCmdSetPrimitiveTopology"):~PFN_vkCmdSetPrimitiveTopology;
+    if (out.vkCmdSetPrimitiveTopology != nil) { n = n + 1; }
+    out.vkCmdSetViewportWithCount = gdpa(device, "vkCmdSetViewportWithCount"):~PFN_vkCmdSetViewportWithCount;
+    if (out.vkCmdSetViewportWithCount != nil) { n = n + 1; }
+    out.vkCmdSetScissorWithCount = gdpa(device, "vkCmdSetScissorWithCount"):~PFN_vkCmdSetScissorWithCount;
+    if (out.vkCmdSetScissorWithCount != nil) { n = n + 1; }
+    out.vkCmdBindVertexBuffers2 = gdpa(device, "vkCmdBindVertexBuffers2"):~PFN_vkCmdBindVertexBuffers2;
+    if (out.vkCmdBindVertexBuffers2 != nil) { n = n + 1; }
+    out.vkCmdSetDepthTestEnable = gdpa(device, "vkCmdSetDepthTestEnable"):~PFN_vkCmdSetDepthTestEnable;
+    if (out.vkCmdSetDepthTestEnable != nil) { n = n + 1; }
+    out.vkCmdSetDepthWriteEnable = gdpa(device, "vkCmdSetDepthWriteEnable"):~PFN_vkCmdSetDepthWriteEnable;
+    if (out.vkCmdSetDepthWriteEnable != nil) { n = n + 1; }
+    out.vkCmdSetDepthCompareOp = gdpa(device, "vkCmdSetDepthCompareOp"):~PFN_vkCmdSetDepthCompareOp;
+    if (out.vkCmdSetDepthCompareOp != nil) { n = n + 1; }
+    out.vkCmdSetDepthBoundsTestEnable = gdpa(device, "vkCmdSetDepthBoundsTestEnable"):~PFN_vkCmdSetDepthBoundsTestEnable;
+    if (out.vkCmdSetDepthBoundsTestEnable != nil) { n = n + 1; }
+    out.vkCmdSetStencilTestEnable = gdpa(device, "vkCmdSetStencilTestEnable"):~PFN_vkCmdSetStencilTestEnable;
+    if (out.vkCmdSetStencilTestEnable != nil) { n = n + 1; }
+    out.vkCmdSetStencilOp = gdpa(device, "vkCmdSetStencilOp"):~PFN_vkCmdSetStencilOp;
+    if (out.vkCmdSetStencilOp != nil) { n = n + 1; }
+    out.vkCmdSetRasterizerDiscardEnable = gdpa(device, "vkCmdSetRasterizerDiscardEnable"):~PFN_vkCmdSetRasterizerDiscardEnable;
+    if (out.vkCmdSetRasterizerDiscardEnable != nil) { n = n + 1; }
+    out.vkCmdSetDepthBiasEnable = gdpa(device, "vkCmdSetDepthBiasEnable"):~PFN_vkCmdSetDepthBiasEnable;
+    if (out.vkCmdSetDepthBiasEnable != nil) { n = n + 1; }
+    out.vkCmdSetPrimitiveRestartEnable = gdpa(device, "vkCmdSetPrimitiveRestartEnable"):~PFN_vkCmdSetPrimitiveRestartEnable;
+    if (out.vkCmdSetPrimitiveRestartEnable != nil) { n = n + 1; }
+    out.vkCreateSwapchainKHR = gdpa(device, "vkCreateSwapchainKHR"):~PFN_vkCreateSwapchainKHR;
+    if (out.vkCreateSwapchainKHR != nil) { n = n + 1; }
+    out.vkDestroySwapchainKHR = gdpa(device, "vkDestroySwapchainKHR"):~PFN_vkDestroySwapchainKHR;
+    if (out.vkDestroySwapchainKHR != nil) { n = n + 1; }
+    out.vkGetSwapchainImagesKHR = gdpa(device, "vkGetSwapchainImagesKHR"):~PFN_vkGetSwapchainImagesKHR;
+    if (out.vkGetSwapchainImagesKHR != nil) { n = n + 1; }
+    out.vkAcquireNextImageKHR = gdpa(device, "vkAcquireNextImageKHR"):~PFN_vkAcquireNextImageKHR;
+    if (out.vkAcquireNextImageKHR != nil) { n = n + 1; }
+    out.vkQueuePresentKHR = gdpa(device, "vkQueuePresentKHR"):~PFN_vkQueuePresentKHR;
+    if (out.vkQueuePresentKHR != nil) { n = n + 1; }
+    out.vkGetDeviceGroupPresentCapabilitiesKHR = gdpa(device, "vkGetDeviceGroupPresentCapabilitiesKHR"):~PFN_vkGetDeviceGroupPresentCapabilitiesKHR;
+    if (out.vkGetDeviceGroupPresentCapabilitiesKHR != nil) { n = n + 1; }
+    out.vkGetDeviceGroupSurfacePresentModesKHR = gdpa(device, "vkGetDeviceGroupSurfacePresentModesKHR"):~PFN_vkGetDeviceGroupSurfacePresentModesKHR;
+    if (out.vkGetDeviceGroupSurfacePresentModesKHR != nil) { n = n + 1; }
+    out.vkAcquireNextImage2KHR = gdpa(device, "vkAcquireNextImage2KHR"):~PFN_vkAcquireNextImage2KHR;
+    if (out.vkAcquireNextImage2KHR != nil) { n = n + 1; }
+    out.vkSetDebugUtilsObjectNameEXT = gdpa(device, "vkSetDebugUtilsObjectNameEXT"):~PFN_vkSetDebugUtilsObjectNameEXT;
+    if (out.vkSetDebugUtilsObjectNameEXT != nil) { n = n + 1; }
+    out.vkSetDebugUtilsObjectTagEXT = gdpa(device, "vkSetDebugUtilsObjectTagEXT"):~PFN_vkSetDebugUtilsObjectTagEXT;
+    if (out.vkSetDebugUtilsObjectTagEXT != nil) { n = n + 1; }
+    out.vkQueueBeginDebugUtilsLabelEXT = gdpa(device, "vkQueueBeginDebugUtilsLabelEXT"):~PFN_vkQueueBeginDebugUtilsLabelEXT;
+    if (out.vkQueueBeginDebugUtilsLabelEXT != nil) { n = n + 1; }
+    out.vkQueueEndDebugUtilsLabelEXT = gdpa(device, "vkQueueEndDebugUtilsLabelEXT"):~PFN_vkQueueEndDebugUtilsLabelEXT;
+    if (out.vkQueueEndDebugUtilsLabelEXT != nil) { n = n + 1; }
+    out.vkQueueInsertDebugUtilsLabelEXT = gdpa(device, "vkQueueInsertDebugUtilsLabelEXT"):~PFN_vkQueueInsertDebugUtilsLabelEXT;
+    if (out.vkQueueInsertDebugUtilsLabelEXT != nil) { n = n + 1; }
+    out.vkCmdBeginDebugUtilsLabelEXT = gdpa(device, "vkCmdBeginDebugUtilsLabelEXT"):~PFN_vkCmdBeginDebugUtilsLabelEXT;
+    if (out.vkCmdBeginDebugUtilsLabelEXT != nil) { n = n + 1; }
+    out.vkCmdEndDebugUtilsLabelEXT = gdpa(device, "vkCmdEndDebugUtilsLabelEXT"):~PFN_vkCmdEndDebugUtilsLabelEXT;
+    if (out.vkCmdEndDebugUtilsLabelEXT != nil) { n = n + 1; }
+    out.vkCmdInsertDebugUtilsLabelEXT = gdpa(device, "vkCmdInsertDebugUtilsLabelEXT"):~PFN_vkCmdInsertDebugUtilsLabelEXT;
+    if (out.vkCmdInsertDebugUtilsLabelEXT != nil) { n = n + 1; }
+    ret n;
+}
+
 #[testing]
 fun gipa_nil(instance: ptr, name: *u8) ptr {
     ret nil;
@@ -1806,6 +2843,30 @@ fun gipa_count(instance: ptr, name: *u8) ptr {
 fun gdpa_count(device: ptr, name: *u8) ptr {
     load_calls = load_calls + 1;
     ret (?load_calls)::ptr;
+}
+
+#[testing]
+fun resolve_handle(handle: ptr, name: *u8) ptr {
+    ret handle;
+}
+
+test load_into__isolated {
+    var globals:  Global;
+    var instance: InstanceDispatch;
+    var a:        DeviceDispatch;
+    var b:        DeviceDispatch;
+
+    if (load_global_into(?globals, gipa_count) <= 0 || globals.vkCreateInstance == nil) { ret 1; }
+    if (load_instance_into(?instance, resolve_handle, ?instance) <= 0)                  { ret 2; }
+    if (instance.vkCreateDevice:~ptr != (?instance)::ptr)                               { ret 3; }
+
+    val n: i64 = load_device_into(?a, resolve_handle, ?a);
+    if (n <= 0 || load_device_into(?b, resolve_handle, ?b) != n)                  { ret 4; }
+    if (a.vkQueueSubmit:~ptr != (?a)::ptr || b.vkQueueSubmit:~ptr != (?b)::ptr)   { ret 5; }
+    if (vkCreateInstance != nil || vkCreateDevice != nil || vkQueueSubmit != nil) { ret 6; }
+
+    if (load_device_into(?a, gipa_nil, ?a) != 0 || a.vkQueueSubmit != nil) { ret 7; }
+    if (b.vkQueueSubmit:~ptr != (?b)::ptr)                                 { ret 8; }
 }
 
 # a nil loader resolves nothing, and a stub loader that answers every name
