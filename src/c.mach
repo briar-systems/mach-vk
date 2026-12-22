@@ -1266,6 +1266,11 @@ pub var vkDestroyDebugUtilsMessengerEXT: PFN_vkDestroyDebugUtilsMessengerEXT = n
 pub def PFN_vkSubmitDebugUtilsMessageEXT: fun(types.Instance, i32, u32, *structs.DebugUtilsMessengerCallbackDataEXT);
 # loaded pointer for the instance-level command vkSubmitDebugUtilsMessageEXT
 pub var vkSubmitDebugUtilsMessageEXT: PFN_vkSubmitDebugUtilsMessageEXT = nil;
+# the C type of the instance-level command vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR
+#[convention("platform")]
+pub def PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: fun(types.PhysicalDevice, *u32, *structs.CooperativeMatrixPropertiesKHR) i32;
+# loaded pointer for the instance-level command vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR
+pub var vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = nil;
 
 # resolve the instanceless global commands through the caller's bootstrap loader, passing a nil instance
 # ---
@@ -1404,94 +1409,98 @@ pub fun load_instance(gipa: GetInstanceProcAddr, instance: ptr) i64 {
     if (vkDestroyDebugUtilsMessengerEXT != nil) { n = n + 1; }
     vkSubmitDebugUtilsMessageEXT = gipa(instance, "vkSubmitDebugUtilsMessageEXT"):~PFN_vkSubmitDebugUtilsMessageEXT;
     if (vkSubmitDebugUtilsMessageEXT != nil) { n = n + 1; }
+    vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = gipa(instance, "vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR"):~PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR;
+    if (vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR != nil) { n = n + 1; }
     ret n;
 }
 
 # caller-owned instance commands, valid for the resolving instance lifetime
 # ---
-# vkDestroyInstance:                                resolved vkDestroyInstance or nil
-# vkEnumeratePhysicalDevices:                       resolved vkEnumeratePhysicalDevices or nil
-# vkGetPhysicalDeviceFeatures:                      resolved vkGetPhysicalDeviceFeatures or nil
-# vkGetPhysicalDeviceFormatProperties:              resolved vkGetPhysicalDeviceFormatProperties or nil
-# vkGetPhysicalDeviceImageFormatProperties:         resolved vkGetPhysicalDeviceImageFormatProperties or nil
-# vkGetPhysicalDeviceProperties:                    resolved vkGetPhysicalDeviceProperties or nil
-# vkGetPhysicalDeviceQueueFamilyProperties:         resolved vkGetPhysicalDeviceQueueFamilyProperties or nil
-# vkGetPhysicalDeviceMemoryProperties:              resolved vkGetPhysicalDeviceMemoryProperties or nil
-# vkGetInstanceProcAddr:                            resolved vkGetInstanceProcAddr or nil
-# vkCreateDevice:                                   resolved vkCreateDevice or nil
-# vkEnumerateDeviceExtensionProperties:             resolved vkEnumerateDeviceExtensionProperties or nil
-# vkEnumerateDeviceLayerProperties:                 resolved vkEnumerateDeviceLayerProperties or nil
-# vkGetPhysicalDeviceSparseImageFormatProperties:   resolved vkGetPhysicalDeviceSparseImageFormatProperties or nil
-# vkEnumeratePhysicalDeviceGroups:                  resolved vkEnumeratePhysicalDeviceGroups or nil
-# vkGetPhysicalDeviceFeatures2:                     resolved vkGetPhysicalDeviceFeatures2 or nil
-# vkGetPhysicalDeviceProperties2:                   resolved vkGetPhysicalDeviceProperties2 or nil
-# vkGetPhysicalDeviceFormatProperties2:             resolved vkGetPhysicalDeviceFormatProperties2 or nil
-# vkGetPhysicalDeviceImageFormatProperties2:        resolved vkGetPhysicalDeviceImageFormatProperties2 or nil
-# vkGetPhysicalDeviceQueueFamilyProperties2:        resolved vkGetPhysicalDeviceQueueFamilyProperties2 or nil
-# vkGetPhysicalDeviceMemoryProperties2:             resolved vkGetPhysicalDeviceMemoryProperties2 or nil
-# vkGetPhysicalDeviceSparseImageFormatProperties2:  resolved vkGetPhysicalDeviceSparseImageFormatProperties2 or nil
-# vkGetPhysicalDeviceExternalBufferProperties:      resolved vkGetPhysicalDeviceExternalBufferProperties or nil
-# vkGetPhysicalDeviceExternalFenceProperties:       resolved vkGetPhysicalDeviceExternalFenceProperties or nil
-# vkGetPhysicalDeviceExternalSemaphoreProperties:   resolved vkGetPhysicalDeviceExternalSemaphoreProperties or nil
-# vkGetPhysicalDeviceToolProperties:                resolved vkGetPhysicalDeviceToolProperties or nil
-# vkDestroySurfaceKHR:                              resolved vkDestroySurfaceKHR or nil
-# vkGetPhysicalDeviceSurfaceSupportKHR:             resolved vkGetPhysicalDeviceSurfaceSupportKHR or nil
-# vkGetPhysicalDeviceSurfaceCapabilitiesKHR:        resolved vkGetPhysicalDeviceSurfaceCapabilitiesKHR or nil
-# vkGetPhysicalDeviceSurfaceFormatsKHR:             resolved vkGetPhysicalDeviceSurfaceFormatsKHR or nil
-# vkGetPhysicalDeviceSurfacePresentModesKHR:        resolved vkGetPhysicalDeviceSurfacePresentModesKHR or nil
-# vkGetPhysicalDevicePresentRectanglesKHR:          resolved vkGetPhysicalDevicePresentRectanglesKHR or nil
-# vkCreateXlibSurfaceKHR:                           resolved vkCreateXlibSurfaceKHR or nil
-# vkGetPhysicalDeviceXlibPresentationSupportKHR:    resolved vkGetPhysicalDeviceXlibPresentationSupportKHR or nil
-# vkCreateWaylandSurfaceKHR:                        resolved vkCreateWaylandSurfaceKHR or nil
-# vkGetPhysicalDeviceWaylandPresentationSupportKHR: resolved vkGetPhysicalDeviceWaylandPresentationSupportKHR or nil
-# vkCreateWin32SurfaceKHR:                          resolved vkCreateWin32SurfaceKHR or nil
-# vkGetPhysicalDeviceWin32PresentationSupportKHR:   resolved vkGetPhysicalDeviceWin32PresentationSupportKHR or nil
-# vkCreateMetalSurfaceEXT:                          resolved vkCreateMetalSurfaceEXT or nil
-# vkCreateDebugUtilsMessengerEXT:                   resolved vkCreateDebugUtilsMessengerEXT or nil
-# vkDestroyDebugUtilsMessengerEXT:                  resolved vkDestroyDebugUtilsMessengerEXT or nil
-# vkSubmitDebugUtilsMessageEXT:                     resolved vkSubmitDebugUtilsMessageEXT or nil
+# vkDestroyInstance:                                 resolved vkDestroyInstance or nil
+# vkEnumeratePhysicalDevices:                        resolved vkEnumeratePhysicalDevices or nil
+# vkGetPhysicalDeviceFeatures:                       resolved vkGetPhysicalDeviceFeatures or nil
+# vkGetPhysicalDeviceFormatProperties:               resolved vkGetPhysicalDeviceFormatProperties or nil
+# vkGetPhysicalDeviceImageFormatProperties:          resolved vkGetPhysicalDeviceImageFormatProperties or nil
+# vkGetPhysicalDeviceProperties:                     resolved vkGetPhysicalDeviceProperties or nil
+# vkGetPhysicalDeviceQueueFamilyProperties:          resolved vkGetPhysicalDeviceQueueFamilyProperties or nil
+# vkGetPhysicalDeviceMemoryProperties:               resolved vkGetPhysicalDeviceMemoryProperties or nil
+# vkGetInstanceProcAddr:                             resolved vkGetInstanceProcAddr or nil
+# vkCreateDevice:                                    resolved vkCreateDevice or nil
+# vkEnumerateDeviceExtensionProperties:              resolved vkEnumerateDeviceExtensionProperties or nil
+# vkEnumerateDeviceLayerProperties:                  resolved vkEnumerateDeviceLayerProperties or nil
+# vkGetPhysicalDeviceSparseImageFormatProperties:    resolved vkGetPhysicalDeviceSparseImageFormatProperties or nil
+# vkEnumeratePhysicalDeviceGroups:                   resolved vkEnumeratePhysicalDeviceGroups or nil
+# vkGetPhysicalDeviceFeatures2:                      resolved vkGetPhysicalDeviceFeatures2 or nil
+# vkGetPhysicalDeviceProperties2:                    resolved vkGetPhysicalDeviceProperties2 or nil
+# vkGetPhysicalDeviceFormatProperties2:              resolved vkGetPhysicalDeviceFormatProperties2 or nil
+# vkGetPhysicalDeviceImageFormatProperties2:         resolved vkGetPhysicalDeviceImageFormatProperties2 or nil
+# vkGetPhysicalDeviceQueueFamilyProperties2:         resolved vkGetPhysicalDeviceQueueFamilyProperties2 or nil
+# vkGetPhysicalDeviceMemoryProperties2:              resolved vkGetPhysicalDeviceMemoryProperties2 or nil
+# vkGetPhysicalDeviceSparseImageFormatProperties2:   resolved vkGetPhysicalDeviceSparseImageFormatProperties2 or nil
+# vkGetPhysicalDeviceExternalBufferProperties:       resolved vkGetPhysicalDeviceExternalBufferProperties or nil
+# vkGetPhysicalDeviceExternalFenceProperties:        resolved vkGetPhysicalDeviceExternalFenceProperties or nil
+# vkGetPhysicalDeviceExternalSemaphoreProperties:    resolved vkGetPhysicalDeviceExternalSemaphoreProperties or nil
+# vkGetPhysicalDeviceToolProperties:                 resolved vkGetPhysicalDeviceToolProperties or nil
+# vkDestroySurfaceKHR:                               resolved vkDestroySurfaceKHR or nil
+# vkGetPhysicalDeviceSurfaceSupportKHR:              resolved vkGetPhysicalDeviceSurfaceSupportKHR or nil
+# vkGetPhysicalDeviceSurfaceCapabilitiesKHR:         resolved vkGetPhysicalDeviceSurfaceCapabilitiesKHR or nil
+# vkGetPhysicalDeviceSurfaceFormatsKHR:              resolved vkGetPhysicalDeviceSurfaceFormatsKHR or nil
+# vkGetPhysicalDeviceSurfacePresentModesKHR:         resolved vkGetPhysicalDeviceSurfacePresentModesKHR or nil
+# vkGetPhysicalDevicePresentRectanglesKHR:           resolved vkGetPhysicalDevicePresentRectanglesKHR or nil
+# vkCreateXlibSurfaceKHR:                            resolved vkCreateXlibSurfaceKHR or nil
+# vkGetPhysicalDeviceXlibPresentationSupportKHR:     resolved vkGetPhysicalDeviceXlibPresentationSupportKHR or nil
+# vkCreateWaylandSurfaceKHR:                         resolved vkCreateWaylandSurfaceKHR or nil
+# vkGetPhysicalDeviceWaylandPresentationSupportKHR:  resolved vkGetPhysicalDeviceWaylandPresentationSupportKHR or nil
+# vkCreateWin32SurfaceKHR:                           resolved vkCreateWin32SurfaceKHR or nil
+# vkGetPhysicalDeviceWin32PresentationSupportKHR:    resolved vkGetPhysicalDeviceWin32PresentationSupportKHR or nil
+# vkCreateMetalSurfaceEXT:                           resolved vkCreateMetalSurfaceEXT or nil
+# vkCreateDebugUtilsMessengerEXT:                    resolved vkCreateDebugUtilsMessengerEXT or nil
+# vkDestroyDebugUtilsMessengerEXT:                   resolved vkDestroyDebugUtilsMessengerEXT or nil
+# vkSubmitDebugUtilsMessageEXT:                      resolved vkSubmitDebugUtilsMessageEXT or nil
+# vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: resolved vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR or nil
 pub rec InstanceDispatch {
-    vkDestroyInstance:                                PFN_vkDestroyInstance;
-    vkEnumeratePhysicalDevices:                       PFN_vkEnumeratePhysicalDevices;
-    vkGetPhysicalDeviceFeatures:                      PFN_vkGetPhysicalDeviceFeatures;
-    vkGetPhysicalDeviceFormatProperties:              PFN_vkGetPhysicalDeviceFormatProperties;
-    vkGetPhysicalDeviceImageFormatProperties:         PFN_vkGetPhysicalDeviceImageFormatProperties;
-    vkGetPhysicalDeviceProperties:                    PFN_vkGetPhysicalDeviceProperties;
-    vkGetPhysicalDeviceQueueFamilyProperties:         PFN_vkGetPhysicalDeviceQueueFamilyProperties;
-    vkGetPhysicalDeviceMemoryProperties:              PFN_vkGetPhysicalDeviceMemoryProperties;
-    vkGetInstanceProcAddr:                            PFN_vkGetInstanceProcAddr;
-    vkCreateDevice:                                   PFN_vkCreateDevice;
-    vkEnumerateDeviceExtensionProperties:             PFN_vkEnumerateDeviceExtensionProperties;
-    vkEnumerateDeviceLayerProperties:                 PFN_vkEnumerateDeviceLayerProperties;
-    vkGetPhysicalDeviceSparseImageFormatProperties:   PFN_vkGetPhysicalDeviceSparseImageFormatProperties;
-    vkEnumeratePhysicalDeviceGroups:                  PFN_vkEnumeratePhysicalDeviceGroups;
-    vkGetPhysicalDeviceFeatures2:                     PFN_vkGetPhysicalDeviceFeatures2;
-    vkGetPhysicalDeviceProperties2:                   PFN_vkGetPhysicalDeviceProperties2;
-    vkGetPhysicalDeviceFormatProperties2:             PFN_vkGetPhysicalDeviceFormatProperties2;
-    vkGetPhysicalDeviceImageFormatProperties2:        PFN_vkGetPhysicalDeviceImageFormatProperties2;
-    vkGetPhysicalDeviceQueueFamilyProperties2:        PFN_vkGetPhysicalDeviceQueueFamilyProperties2;
-    vkGetPhysicalDeviceMemoryProperties2:             PFN_vkGetPhysicalDeviceMemoryProperties2;
-    vkGetPhysicalDeviceSparseImageFormatProperties2:  PFN_vkGetPhysicalDeviceSparseImageFormatProperties2;
-    vkGetPhysicalDeviceExternalBufferProperties:      PFN_vkGetPhysicalDeviceExternalBufferProperties;
-    vkGetPhysicalDeviceExternalFenceProperties:       PFN_vkGetPhysicalDeviceExternalFenceProperties;
-    vkGetPhysicalDeviceExternalSemaphoreProperties:   PFN_vkGetPhysicalDeviceExternalSemaphoreProperties;
-    vkGetPhysicalDeviceToolProperties:                PFN_vkGetPhysicalDeviceToolProperties;
-    vkDestroySurfaceKHR:                              PFN_vkDestroySurfaceKHR;
-    vkGetPhysicalDeviceSurfaceSupportKHR:             PFN_vkGetPhysicalDeviceSurfaceSupportKHR;
-    vkGetPhysicalDeviceSurfaceCapabilitiesKHR:        PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
-    vkGetPhysicalDeviceSurfaceFormatsKHR:             PFN_vkGetPhysicalDeviceSurfaceFormatsKHR;
-    vkGetPhysicalDeviceSurfacePresentModesKHR:        PFN_vkGetPhysicalDeviceSurfacePresentModesKHR;
-    vkGetPhysicalDevicePresentRectanglesKHR:          PFN_vkGetPhysicalDevicePresentRectanglesKHR;
-    vkCreateXlibSurfaceKHR:                           PFN_vkCreateXlibSurfaceKHR;
-    vkGetPhysicalDeviceXlibPresentationSupportKHR:    PFN_vkGetPhysicalDeviceXlibPresentationSupportKHR;
-    vkCreateWaylandSurfaceKHR:                        PFN_vkCreateWaylandSurfaceKHR;
-    vkGetPhysicalDeviceWaylandPresentationSupportKHR: PFN_vkGetPhysicalDeviceWaylandPresentationSupportKHR;
-    vkCreateWin32SurfaceKHR:                          PFN_vkCreateWin32SurfaceKHR;
-    vkGetPhysicalDeviceWin32PresentationSupportKHR:   PFN_vkGetPhysicalDeviceWin32PresentationSupportKHR;
-    vkCreateMetalSurfaceEXT:                          PFN_vkCreateMetalSurfaceEXT;
-    vkCreateDebugUtilsMessengerEXT:                   PFN_vkCreateDebugUtilsMessengerEXT;
-    vkDestroyDebugUtilsMessengerEXT:                  PFN_vkDestroyDebugUtilsMessengerEXT;
-    vkSubmitDebugUtilsMessageEXT:                     PFN_vkSubmitDebugUtilsMessageEXT;
+    vkDestroyInstance:                                 PFN_vkDestroyInstance;
+    vkEnumeratePhysicalDevices:                        PFN_vkEnumeratePhysicalDevices;
+    vkGetPhysicalDeviceFeatures:                       PFN_vkGetPhysicalDeviceFeatures;
+    vkGetPhysicalDeviceFormatProperties:               PFN_vkGetPhysicalDeviceFormatProperties;
+    vkGetPhysicalDeviceImageFormatProperties:          PFN_vkGetPhysicalDeviceImageFormatProperties;
+    vkGetPhysicalDeviceProperties:                     PFN_vkGetPhysicalDeviceProperties;
+    vkGetPhysicalDeviceQueueFamilyProperties:          PFN_vkGetPhysicalDeviceQueueFamilyProperties;
+    vkGetPhysicalDeviceMemoryProperties:               PFN_vkGetPhysicalDeviceMemoryProperties;
+    vkGetInstanceProcAddr:                             PFN_vkGetInstanceProcAddr;
+    vkCreateDevice:                                    PFN_vkCreateDevice;
+    vkEnumerateDeviceExtensionProperties:              PFN_vkEnumerateDeviceExtensionProperties;
+    vkEnumerateDeviceLayerProperties:                  PFN_vkEnumerateDeviceLayerProperties;
+    vkGetPhysicalDeviceSparseImageFormatProperties:    PFN_vkGetPhysicalDeviceSparseImageFormatProperties;
+    vkEnumeratePhysicalDeviceGroups:                   PFN_vkEnumeratePhysicalDeviceGroups;
+    vkGetPhysicalDeviceFeatures2:                      PFN_vkGetPhysicalDeviceFeatures2;
+    vkGetPhysicalDeviceProperties2:                    PFN_vkGetPhysicalDeviceProperties2;
+    vkGetPhysicalDeviceFormatProperties2:              PFN_vkGetPhysicalDeviceFormatProperties2;
+    vkGetPhysicalDeviceImageFormatProperties2:         PFN_vkGetPhysicalDeviceImageFormatProperties2;
+    vkGetPhysicalDeviceQueueFamilyProperties2:         PFN_vkGetPhysicalDeviceQueueFamilyProperties2;
+    vkGetPhysicalDeviceMemoryProperties2:              PFN_vkGetPhysicalDeviceMemoryProperties2;
+    vkGetPhysicalDeviceSparseImageFormatProperties2:   PFN_vkGetPhysicalDeviceSparseImageFormatProperties2;
+    vkGetPhysicalDeviceExternalBufferProperties:       PFN_vkGetPhysicalDeviceExternalBufferProperties;
+    vkGetPhysicalDeviceExternalFenceProperties:        PFN_vkGetPhysicalDeviceExternalFenceProperties;
+    vkGetPhysicalDeviceExternalSemaphoreProperties:    PFN_vkGetPhysicalDeviceExternalSemaphoreProperties;
+    vkGetPhysicalDeviceToolProperties:                 PFN_vkGetPhysicalDeviceToolProperties;
+    vkDestroySurfaceKHR:                               PFN_vkDestroySurfaceKHR;
+    vkGetPhysicalDeviceSurfaceSupportKHR:              PFN_vkGetPhysicalDeviceSurfaceSupportKHR;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR:         PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+    vkGetPhysicalDeviceSurfaceFormatsKHR:              PFN_vkGetPhysicalDeviceSurfaceFormatsKHR;
+    vkGetPhysicalDeviceSurfacePresentModesKHR:         PFN_vkGetPhysicalDeviceSurfacePresentModesKHR;
+    vkGetPhysicalDevicePresentRectanglesKHR:           PFN_vkGetPhysicalDevicePresentRectanglesKHR;
+    vkCreateXlibSurfaceKHR:                            PFN_vkCreateXlibSurfaceKHR;
+    vkGetPhysicalDeviceXlibPresentationSupportKHR:     PFN_vkGetPhysicalDeviceXlibPresentationSupportKHR;
+    vkCreateWaylandSurfaceKHR:                         PFN_vkCreateWaylandSurfaceKHR;
+    vkGetPhysicalDeviceWaylandPresentationSupportKHR:  PFN_vkGetPhysicalDeviceWaylandPresentationSupportKHR;
+    vkCreateWin32SurfaceKHR:                           PFN_vkCreateWin32SurfaceKHR;
+    vkGetPhysicalDeviceWin32PresentationSupportKHR:    PFN_vkGetPhysicalDeviceWin32PresentationSupportKHR;
+    vkCreateMetalSurfaceEXT:                           PFN_vkCreateMetalSurfaceEXT;
+    vkCreateDebugUtilsMessengerEXT:                    PFN_vkCreateDebugUtilsMessengerEXT;
+    vkDestroyDebugUtilsMessengerEXT:                   PFN_vkDestroyDebugUtilsMessengerEXT;
+    vkSubmitDebugUtilsMessageEXT:                      PFN_vkSubmitDebugUtilsMessageEXT;
+    vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR;
 }
 
 # resolve the instance-level commands through the caller's bootstrap loader against a created instance into a caller-owned table
@@ -1584,6 +1593,8 @@ pub fun load_instance_into(out: *InstanceDispatch, gipa: GetInstanceProcAddr, in
     if (out.vkDestroyDebugUtilsMessengerEXT != nil) { n = n + 1; }
     out.vkSubmitDebugUtilsMessageEXT = gipa(instance, "vkSubmitDebugUtilsMessageEXT"):~PFN_vkSubmitDebugUtilsMessageEXT;
     if (out.vkSubmitDebugUtilsMessageEXT != nil) { n = n + 1; }
+    out.vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = gipa(instance, "vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR"):~PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR;
+    if (out.vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR != nil) { n = n + 1; }
     ret n;
 }
 

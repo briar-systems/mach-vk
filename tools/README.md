@@ -18,6 +18,7 @@ allowlist — the `EXTENSIONS` list at the top of `gen.py`:
 | `VK_KHR_win32_surface` | Win32 surface creation |
 | `VK_EXT_metal_surface` | Metal (MoltenVK) surface creation |
 | `VK_EXT_debug_utils` | debug messengers, object names, and command labels |
+| `VK_KHR_cooperative_matrix` | the feature, and the query of the matrix sizes and types a device multiplies |
 
 Widening the allowlist is the whole cost of adding an extension: append its name
 and regenerate. Video and Vulkan SC stay out of scope.
