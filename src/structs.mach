@@ -3182,6 +3182,36 @@ pub rec CommandBufferInheritanceRenderingInfo {
     rasterizationSamples:    i32;
 }
 
+# the VkPhysicalDeviceCooperativeMatrixFeaturesKHR structure
+pub rec PhysicalDeviceCooperativeMatrixFeaturesKHR {
+    sType:                               i32;
+    pNext:                               ptr;
+    cooperativeMatrix:                   u32;
+    cooperativeMatrixRobustBufferAccess: u32;
+}
+
+# the VkCooperativeMatrixPropertiesKHR structure
+pub rec CooperativeMatrixPropertiesKHR {
+    sType:                  i32;
+    pNext:                  ptr;
+    MSize:                  u32;
+    NSize:                  u32;
+    KSize:                  u32;
+    AType:                  i32;
+    BType:                  i32;
+    CType:                  i32;
+    ResultType:             i32;
+    saturatingAccumulation: u32;
+    scope:                  i32;
+}
+
+# the VkPhysicalDeviceCooperativeMatrixPropertiesKHR structure
+pub rec PhysicalDeviceCooperativeMatrixPropertiesKHR {
+    sType:                            i32;
+    pNext:                            ptr;
+    cooperativeMatrixSupportedStages: u32;
+}
+
 test structs__abi_layout {
     if ($offset_of(ApplicationInfo, pNext) != 8)       { ret 1; }
     if ($offset_of(ApplicationInfo, apiVersion) != 44) { ret 1; }

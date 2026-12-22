@@ -132,6 +132,17 @@ pub val COMPONENT_SWIZZLE_IDENTITY:                                             
 pub val COMPONENT_SWIZZLE_ONE:                                                                        i32 = 2;
 pub val COMPONENT_SWIZZLE_R:                                                                          i32 = 3;
 pub val COMPONENT_SWIZZLE_ZERO:                                                                       i32 = 1;
+pub val COMPONENT_TYPE_FLOAT16_KHR:                                                                   i32 = 0;
+pub val COMPONENT_TYPE_FLOAT32_KHR:                                                                   i32 = 1;
+pub val COMPONENT_TYPE_FLOAT64_KHR:                                                                   i32 = 2;
+pub val COMPONENT_TYPE_SINT16_KHR:                                                                    i32 = 4;
+pub val COMPONENT_TYPE_SINT32_KHR:                                                                    i32 = 5;
+pub val COMPONENT_TYPE_SINT64_KHR:                                                                    i32 = 6;
+pub val COMPONENT_TYPE_SINT8_KHR:                                                                     i32 = 3;
+pub val COMPONENT_TYPE_UINT16_KHR:                                                                    i32 = 8;
+pub val COMPONENT_TYPE_UINT32_KHR:                                                                    i32 = 9;
+pub val COMPONENT_TYPE_UINT64_KHR:                                                                    i32 = 10;
+pub val COMPONENT_TYPE_UINT8_KHR:                                                                     i32 = 7;
 pub val COMPOSITE_ALPHA_INHERIT_BIT_KHR:                                                              u32 = 0x00000008;
 pub val COMPOSITE_ALPHA_OPAQUE_BIT_KHR:                                                               u32 = 0x00000001;
 pub val COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR:                                                      u32 = 0x00000004;
@@ -640,6 +651,8 @@ pub val INCOMPLETE:                                                             
 pub val INDEX_TYPE_UINT16:                                                                            i32 = 0;
 pub val INDEX_TYPE_UINT32:                                                                            i32 = 1;
 pub val INTERNAL_ALLOCATION_TYPE_EXECUTABLE:                                                          i32 = 0;
+pub val KHR_COOPERATIVE_MATRIX_EXTENSION_NAME:                                                        *u8 = "VK_KHR_cooperative_matrix";
+pub val KHR_COOPERATIVE_MATRIX_SPEC_VERSION:                                                          u32 = 2;
 pub val KHR_SURFACE_EXTENSION_NAME:                                                                   *u8 = "VK_KHR_surface";
 pub val KHR_SURFACE_SPEC_VERSION:                                                                     u32 = 25;
 pub val KHR_SWAPCHAIN_EXTENSION_NAME:                                                                 *u8 = "VK_KHR_swapchain";
@@ -871,6 +884,10 @@ pub val SAMPLE_COUNT_32_BIT:                                                    
 pub val SAMPLE_COUNT_4_BIT:                                                                           u32 = 0x00000004;
 pub val SAMPLE_COUNT_64_BIT:                                                                          u32 = 0x00000040;
 pub val SAMPLE_COUNT_8_BIT:                                                                           u32 = 0x00000008;
+pub val SCOPE_DEVICE_KHR:                                                                             i32 = 1;
+pub val SCOPE_QUEUE_FAMILY_KHR:                                                                       i32 = 5;
+pub val SCOPE_SUBGROUP_KHR:                                                                           i32 = 3;
+pub val SCOPE_WORKGROUP_KHR:                                                                          i32 = 2;
 pub val SEMAPHORE_IMPORT_TEMPORARY_BIT:                                                               u32 = 0x00000001;
 pub val SEMAPHORE_TYPE_BINARY:                                                                        i32 = 0;
 pub val SEMAPHORE_TYPE_TIMELINE:                                                                      i32 = 1;
@@ -934,6 +951,7 @@ pub val STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDERING_INFO:               
 pub val STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO:                                                    i32 = 1000314006;
 pub val STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO:                                                      i32 = 39;
 pub val STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO:                                                  i32 = 29;
+pub val STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_KHR:                                             i32 = 1000506001;
 pub val STRUCTURE_TYPE_COPY_BUFFER_INFO_2:                                                            i32 = 1000337000;
 pub val STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2:                                                   i32 = 1000337002;
 pub val STRUCTURE_TYPE_COPY_DESCRIPTOR_SET:                                                           i32 = 36;
@@ -1017,6 +1035,8 @@ pub val STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT:                           
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES:                                        i32 = 1000083000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_8BIT_STORAGE_FEATURES:                                         i32 = 1000177000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES:                                i32 = 1000257000;
+pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR:                               i32 = 1000506000;
+pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_KHR:                             i32 = 1000506002;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_STENCIL_RESOLVE_PROPERTIES:                              i32 = 1000199000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES:                                  i32 = 1000161001;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES:                                i32 = 1000161002;

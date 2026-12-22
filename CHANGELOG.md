@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `VK_KHR_cooperative_matrix`: its features and properties, and `vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR`, which lists the matrix sizes and types a device multiplies (#77).
+
 ## [0.11.0] - 2026-12-20
 
 ### Added

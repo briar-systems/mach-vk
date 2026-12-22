@@ -12,8 +12,8 @@ standard loader chain a consumer drives.
 
 > **Status: core and WSI generated.** `tools/gen.py` emits the full core Vulkan
 > surface (1.0–1.3) plus a curated extension allowlist — surface, swapchain, the
-> xlib/wayland/win32/metal platform surfaces, and debug_utils — from a pinned
-> `vk.xml`; the committed `src/*.mach` are its output. Video and Vulkan SC are
+> xlib/wayland/win32/metal platform surfaces, debug_utils, and
+> cooperative_matrix — from a pinned `vk.xml`; the committed `src/*.mach` are its output. Video and Vulkan SC are
 > not generated. See [`tools/README.md`](tools/README.md).
 
 ```mach
