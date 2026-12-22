@@ -1,6 +1,6 @@
 [project]
 id = "vk"
-version = "0.11.0"
+version = "0.12.0"
 mach = "^8"
 src = "src"
 work = "out/{target.name}/{profile.name}"
