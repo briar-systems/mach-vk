@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `VK_KHR_shader_bfloat16`: its features, `PhysicalDeviceShaderBfloat16FeaturesKHR`, and `COMPONENT_TYPE_BFLOAT16_KHR`, by which a device lists the matrix sizes it multiplies in bfloat16 (#80).
+
 ## [0.12.0] - 2026-12-22
 
 ### Added

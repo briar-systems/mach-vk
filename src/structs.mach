@@ -3212,6 +3212,15 @@ pub rec PhysicalDeviceCooperativeMatrixPropertiesKHR {
     cooperativeMatrixSupportedStages: u32;
 }
 
+# the VkPhysicalDeviceShaderBfloat16FeaturesKHR structure
+pub rec PhysicalDeviceShaderBfloat16FeaturesKHR {
+    sType:                           i32;
+    pNext:                           ptr;
+    shaderBFloat16Type:              u32;
+    shaderBFloat16DotProduct:        u32;
+    shaderBFloat16CooperativeMatrix: u32;
+}
+
 test structs__abi_layout {
     if ($offset_of(ApplicationInfo, pNext) != 8)       { ret 1; }
     if ($offset_of(ApplicationInfo, apiVersion) != 44) { ret 1; }

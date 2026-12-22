@@ -132,6 +132,7 @@ pub val COMPONENT_SWIZZLE_IDENTITY:                                             
 pub val COMPONENT_SWIZZLE_ONE:                                                                        i32 = 2;
 pub val COMPONENT_SWIZZLE_R:                                                                          i32 = 3;
 pub val COMPONENT_SWIZZLE_ZERO:                                                                       i32 = 1;
+pub val COMPONENT_TYPE_BFLOAT16_KHR:                                                                  i32 = 1000141000;
 pub val COMPONENT_TYPE_FLOAT16_KHR:                                                                   i32 = 0;
 pub val COMPONENT_TYPE_FLOAT32_KHR:                                                                   i32 = 1;
 pub val COMPONENT_TYPE_FLOAT64_KHR:                                                                   i32 = 2;
@@ -653,6 +654,8 @@ pub val INDEX_TYPE_UINT32:                                                      
 pub val INTERNAL_ALLOCATION_TYPE_EXECUTABLE:                                                          i32 = 0;
 pub val KHR_COOPERATIVE_MATRIX_EXTENSION_NAME:                                                        *u8 = "VK_KHR_cooperative_matrix";
 pub val KHR_COOPERATIVE_MATRIX_SPEC_VERSION:                                                          u32 = 2;
+pub val KHR_SHADER_BFLOAT16_EXTENSION_NAME:                                                           *u8 = "VK_KHR_shader_bfloat16";
+pub val KHR_SHADER_BFLOAT16_SPEC_VERSION:                                                             u32 = 1;
 pub val KHR_SURFACE_EXTENSION_NAME:                                                                   *u8 = "VK_KHR_surface";
 pub val KHR_SURFACE_SPEC_VERSION:                                                                     u32 = 25;
 pub val KHR_SWAPCHAIN_EXTENSION_NAME:                                                                 *u8 = "VK_KHR_swapchain";
@@ -1073,6 +1076,7 @@ pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLER_YCBCR_CONVERSION_FEATURES:       
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SCALAR_BLOCK_LAYOUT_FEATURES:                                  i32 = 1000221000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SEPARATE_DEPTH_STENCIL_LAYOUTS_FEATURES:                       i32 = 1000241000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_INT64_FEATURES:                                  i32 = 1000180000;
+pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR:                                  i32 = 1000141000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DEMOTE_TO_HELPER_INVOCATION_FEATURES:                   i32 = 1000276000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES:                               i32 = 1000063000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETER_FEATURES:                                i32 = 1000063000;

@@ -31,8 +31,9 @@ MAX_VERSION = 1.3
 
 # curated extension allowlist, generated on top of the core feature set: the WSI
 # chain a windowing layer needs (surface, swapchain, and the four platform
-# surface extensions), the debugging surface, and the matrix sizes a compute
-# device multiplies. order fixes emission order.
+# surface extensions), the debugging surface, the matrix sizes a compute
+# device multiplies, and the bfloat16 its shaders compute in. order fixes
+# emission order.
 #
 # the platform surface extensions need no target gating. every OS-header type
 # they touch is a pointer or an XID-width integer, so their declarations are
@@ -48,6 +49,7 @@ EXTENSIONS = [
     "VK_EXT_metal_surface",
     "VK_EXT_debug_utils",
     "VK_KHR_cooperative_matrix",
+    "VK_KHR_shader_bfloat16",
 ]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
