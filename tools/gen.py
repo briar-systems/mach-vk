@@ -32,15 +32,16 @@ MAX_VERSION = 1.3
 # curated extension allowlist, generated on top of the core feature set: the WSI
 # chain a windowing layer needs (surface, swapchain, and the four platform
 # surface extensions), the debugging surface, the matrix sizes a compute
-# device multiplies, the bfloat16 its shaders compute in, POSIX opaque-FD
-# external memory and semaphore interop, and PCI bus info for device identity.
-# order fixes emission order.
+# device multiplies, the bfloat16 its shaders compute in, POSIX opaque-FD and
+# Win32 external memory and semaphore interop, Linux DMA-BUF and foreign queue
+# family support, and PCI bus info for device identity. order fixes emission
+# order.
 #
-# the platform surface extensions need no target gating. every OS-header type
-# they touch is a pointer or an XID-width integer, so their declarations are
-# identical on every target and cost nothing where the platform is absent; a
-# command the running loader does not export simply stays nil, the same contract
-# every other command carries.
+# the platform surface and external handle extensions need no target gating.
+# every OS-header type they touch is a pointer, a 32-bit integer, or an
+# XID-width integer, so their declarations are identical on every target and
+# cost nothing where the platform is absent; a command the running loader does
+# not export simply stays nil, the same contract every other command carries.
 EXTENSIONS = [
     "VK_KHR_surface",
     "VK_KHR_swapchain",
@@ -54,6 +55,10 @@ EXTENSIONS = [
     "VK_KHR_external_memory_fd",
     "VK_KHR_external_semaphore_fd",
     "VK_EXT_pci_bus_info",
+    "VK_KHR_external_memory_win32",
+    "VK_KHR_external_semaphore_win32",
+    "VK_EXT_external_memory_dma_buf",
+    "VK_EXT_queue_family_foreign",
 ]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -91,19 +96,25 @@ SCALAR = {
     "VkSampleMask": "u32",
     "VkFlags": "u32",
     "VkFlags64": "u64",
-    # OS-header leaves the platform surface extensions pass by value: the win32
-    # handles are pointer-sized, and an Xlib Window/VisualID is an XID (unsigned
-    # long) on the LP64 targets mach builds for.
+    # OS-header leaves the platform surface and Win32 external handle extensions
+    # pass by value: the win32 handles are pointer-sized, DWORD is a 32-bit
+    # unsigned integer, LPCWSTR points to UTF-16 code units, and an Xlib
+    # Window/VisualID is an XID (unsigned long) on the LP64 targets mach builds
+    # for.
     "HINSTANCE": "ptr",
     "HWND": "ptr",
+    "HANDLE": "ptr",
+    "DWORD": "u32",
+    "LPCWSTR": "*u16",
     "Window": "u64",
     "VisualID": "u64",
 }
 
-# OS-header leaves the platform surface extensions only ever name through a
-# pointer. they are opaque to Vulkan and to mach alike, so they collapse the same
-# way void does: Display* / wl_surface* / const CAMetalLayer* are all just ptr.
-OPAQUE = {"Display", "wl_display", "wl_surface", "CAMetalLayer"}
+# OS-header leaves the platform surface and Win32 external handle extensions
+# only ever name through a pointer. they are opaque to Vulkan and to mach alike,
+# so they collapse the same way void does: Display* / wl_surface* /
+# const CAMetalLayer* / const SECURITY_ATTRIBUTES* are all just ptr.
+OPAQUE = {"Display", "wl_display", "wl_surface", "CAMetalLayer", "SECURITY_ATTRIBUTES"}
 
 # dispatch tiers, keyed by the type of a command's first parameter. a command's
 # tier decides which resolver fills it: load_global (no dispatchable handle),

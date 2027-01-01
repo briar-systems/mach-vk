@@ -23,6 +23,10 @@ allowlist — the `EXTENSIONS` list at the top of `gen.py`:
 | `VK_KHR_external_memory_fd` | POSIX opaque-FD external memory export and property queries |
 | `VK_KHR_external_semaphore_fd` | POSIX opaque-FD external semaphore export and import |
 | `VK_EXT_pci_bus_info` | PCI domain, bus, device, and function properties for physical device matching |
+| `VK_KHR_external_memory_win32` | Win32 handle external memory export, import, and property queries |
+| `VK_KHR_external_semaphore_win32` | Win32 handle external semaphore export and import |
+| `VK_EXT_external_memory_dma_buf` | Linux DMA-BUF external memory handle type bit |
+| `VK_EXT_queue_family_foreign` | foreign queue family sentinel for cross-API buffer ownership transfers |
 
 Widening the allowlist is the whole cost of adding an extension: append its name
 and regenerate. Video and Vulkan SC stay out of scope.

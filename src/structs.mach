@@ -1509,6 +1509,39 @@ pub rec ExportMemoryAllocateInfo {
     handleTypes: u32;
 }
 
+# the VkImportMemoryWin32HandleInfoKHR structure
+pub rec ImportMemoryWin32HandleInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    handleType: i32;
+    handle:     ptr;
+    name:       *u16;
+}
+
+# the VkExportMemoryWin32HandleInfoKHR structure
+pub rec ExportMemoryWin32HandleInfoKHR {
+    sType:       i32;
+    pNext:       ptr;
+    pAttributes: ptr;
+    dwAccess:    u32;
+    name:        *u16;
+}
+
+# the VkMemoryWin32HandlePropertiesKHR structure
+pub rec MemoryWin32HandlePropertiesKHR {
+    sType:          i32;
+    pNext:          ptr;
+    memoryTypeBits: u32;
+}
+
+# the VkMemoryGetWin32HandleInfoKHR structure
+pub rec MemoryGetWin32HandleInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    memory:     types.DeviceMemory;
+    handleType: i32;
+}
+
 # the VkImportMemoryFdInfoKHR structure
 pub rec ImportMemoryFdInfoKHR {
     sType:      i32;
@@ -1553,6 +1586,44 @@ pub rec ExportSemaphoreCreateInfo {
     sType:       i32;
     pNext:       ptr;
     handleTypes: u32;
+}
+
+# the VkImportSemaphoreWin32HandleInfoKHR structure
+pub rec ImportSemaphoreWin32HandleInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    semaphore:  types.Semaphore;
+    flags:      u32;
+    handleType: i32;
+    handle:     ptr;
+    name:       *u16;
+}
+
+# the VkExportSemaphoreWin32HandleInfoKHR structure
+pub rec ExportSemaphoreWin32HandleInfoKHR {
+    sType:       i32;
+    pNext:       ptr;
+    pAttributes: ptr;
+    dwAccess:    u32;
+    name:        *u16;
+}
+
+# the VkD3D12FenceSubmitInfoKHR structure
+pub rec D3D12FenceSubmitInfoKHR {
+    sType:                      i32;
+    pNext:                      ptr;
+    waitSemaphoreValuesCount:   u32;
+    pWaitSemaphoreValues:       *u64;
+    signalSemaphoreValuesCount: u32;
+    pSignalSemaphoreValues:     *u64;
+}
+
+# the VkSemaphoreGetWin32HandleInfoKHR structure
+pub rec SemaphoreGetWin32HandleInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    semaphore:  types.Semaphore;
+    handleType: i32;
 }
 
 # the VkImportSemaphoreFdInfoKHR structure

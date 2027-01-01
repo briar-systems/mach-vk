@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `VK_KHR_external_memory_fd`: POSIX opaque-FD external memory export and property query bindings (`#84`).
 - `VK_KHR_external_semaphore_fd`: POSIX opaque-FD external semaphore export and import bindings (`#84`).
 - `VK_EXT_pci_bus_info`: `PhysicalDevicePCIBusInfoPropertiesEXT` and related constants for PCI device matching (`#84`).
+- `VK_KHR_external_memory_win32`: Win32 handle external memory export, import, and property query bindings (`#85`).
+- `VK_KHR_external_semaphore_win32`: Win32 handle external semaphore export and import bindings (`#85`).
+- `VK_EXT_external_memory_dma_buf`: `EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT` and extension constants (`#85`).
+- `VK_EXT_queue_family_foreign`: `QUEUE_FAMILY_FOREIGN_EXT` and extension constants (`#85`).
 
 ## [0.14.0] - 2026-12-22
 

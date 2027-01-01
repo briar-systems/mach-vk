@@ -1291,6 +1291,26 @@ pub var vkImportSemaphoreFdKHR: PFN_vkImportSemaphoreFdKHR = nil;
 pub def PFN_vkGetSemaphoreFdKHR: fun(types.Device, *structs.SemaphoreGetFdInfoKHR, *i32) i32;
 # loaded pointer for the device-level command vkGetSemaphoreFdKHR
 pub var vkGetSemaphoreFdKHR: PFN_vkGetSemaphoreFdKHR = nil;
+# the C type of the device-level command vkGetMemoryWin32HandleKHR
+#[convention("platform")]
+pub def PFN_vkGetMemoryWin32HandleKHR: fun(types.Device, *structs.MemoryGetWin32HandleInfoKHR, *ptr) i32;
+# loaded pointer for the device-level command vkGetMemoryWin32HandleKHR
+pub var vkGetMemoryWin32HandleKHR: PFN_vkGetMemoryWin32HandleKHR = nil;
+# the C type of the device-level command vkGetMemoryWin32HandlePropertiesKHR
+#[convention("platform")]
+pub def PFN_vkGetMemoryWin32HandlePropertiesKHR: fun(types.Device, i32, ptr, *structs.MemoryWin32HandlePropertiesKHR) i32;
+# loaded pointer for the device-level command vkGetMemoryWin32HandlePropertiesKHR
+pub var vkGetMemoryWin32HandlePropertiesKHR: PFN_vkGetMemoryWin32HandlePropertiesKHR = nil;
+# the C type of the device-level command vkImportSemaphoreWin32HandleKHR
+#[convention("platform")]
+pub def PFN_vkImportSemaphoreWin32HandleKHR: fun(types.Device, *structs.ImportSemaphoreWin32HandleInfoKHR) i32;
+# loaded pointer for the device-level command vkImportSemaphoreWin32HandleKHR
+pub var vkImportSemaphoreWin32HandleKHR: PFN_vkImportSemaphoreWin32HandleKHR = nil;
+# the C type of the device-level command vkGetSemaphoreWin32HandleKHR
+#[convention("platform")]
+pub def PFN_vkGetSemaphoreWin32HandleKHR: fun(types.Device, *structs.SemaphoreGetWin32HandleInfoKHR, *ptr) i32;
+# loaded pointer for the device-level command vkGetSemaphoreWin32HandleKHR
+pub var vkGetSemaphoreWin32HandleKHR: PFN_vkGetSemaphoreWin32HandleKHR = nil;
 
 # resolve the instanceless global commands through the caller's bootstrap loader, passing a nil instance
 # ---
@@ -2037,6 +2057,14 @@ pub fun load_device(gdpa: GetDeviceProcAddr, device: ptr) i64 {
     if (vkImportSemaphoreFdKHR != nil) { n = n + 1; }
     vkGetSemaphoreFdKHR = gdpa(device, "vkGetSemaphoreFdKHR"):~PFN_vkGetSemaphoreFdKHR;
     if (vkGetSemaphoreFdKHR != nil) { n = n + 1; }
+    vkGetMemoryWin32HandleKHR = gdpa(device, "vkGetMemoryWin32HandleKHR"):~PFN_vkGetMemoryWin32HandleKHR;
+    if (vkGetMemoryWin32HandleKHR != nil) { n = n + 1; }
+    vkGetMemoryWin32HandlePropertiesKHR = gdpa(device, "vkGetMemoryWin32HandlePropertiesKHR"):~PFN_vkGetMemoryWin32HandlePropertiesKHR;
+    if (vkGetMemoryWin32HandlePropertiesKHR != nil) { n = n + 1; }
+    vkImportSemaphoreWin32HandleKHR = gdpa(device, "vkImportSemaphoreWin32HandleKHR"):~PFN_vkImportSemaphoreWin32HandleKHR;
+    if (vkImportSemaphoreWin32HandleKHR != nil) { n = n + 1; }
+    vkGetSemaphoreWin32HandleKHR = gdpa(device, "vkGetSemaphoreWin32HandleKHR"):~PFN_vkGetSemaphoreWin32HandleKHR;
+    if (vkGetSemaphoreWin32HandleKHR != nil) { n = n + 1; }
     ret n;
 }
 
@@ -2248,6 +2276,10 @@ pub fun load_device(gdpa: GetDeviceProcAddr, device: ptr) i64 {
 # vkGetMemoryFdPropertiesKHR:               resolved vkGetMemoryFdPropertiesKHR or nil
 # vkImportSemaphoreFdKHR:                   resolved vkImportSemaphoreFdKHR or nil
 # vkGetSemaphoreFdKHR:                      resolved vkGetSemaphoreFdKHR or nil
+# vkGetMemoryWin32HandleKHR:                resolved vkGetMemoryWin32HandleKHR or nil
+# vkGetMemoryWin32HandlePropertiesKHR:      resolved vkGetMemoryWin32HandlePropertiesKHR or nil
+# vkImportSemaphoreWin32HandleKHR:          resolved vkImportSemaphoreWin32HandleKHR or nil
+# vkGetSemaphoreWin32HandleKHR:             resolved vkGetSemaphoreWin32HandleKHR or nil
 pub rec DeviceDispatch {
     vkGetDeviceProcAddr:                      PFN_vkGetDeviceProcAddr;
     vkDestroyDevice:                          PFN_vkDestroyDevice;
@@ -2455,6 +2487,10 @@ pub rec DeviceDispatch {
     vkGetMemoryFdPropertiesKHR:               PFN_vkGetMemoryFdPropertiesKHR;
     vkImportSemaphoreFdKHR:                   PFN_vkImportSemaphoreFdKHR;
     vkGetSemaphoreFdKHR:                      PFN_vkGetSemaphoreFdKHR;
+    vkGetMemoryWin32HandleKHR:                PFN_vkGetMemoryWin32HandleKHR;
+    vkGetMemoryWin32HandlePropertiesKHR:      PFN_vkGetMemoryWin32HandlePropertiesKHR;
+    vkImportSemaphoreWin32HandleKHR:          PFN_vkImportSemaphoreWin32HandleKHR;
+    vkGetSemaphoreWin32HandleKHR:             PFN_vkGetSemaphoreWin32HandleKHR;
 }
 
 # resolve the device-level commands through vkGetDeviceProcAddr, skipping the instance dispatch trampoline into a caller-owned table
@@ -2877,6 +2913,14 @@ pub fun load_device_into(out: *DeviceDispatch, gdpa: GetDeviceProcAddr, device: 
     if (out.vkImportSemaphoreFdKHR != nil) { n = n + 1; }
     out.vkGetSemaphoreFdKHR = gdpa(device, "vkGetSemaphoreFdKHR"):~PFN_vkGetSemaphoreFdKHR;
     if (out.vkGetSemaphoreFdKHR != nil) { n = n + 1; }
+    out.vkGetMemoryWin32HandleKHR = gdpa(device, "vkGetMemoryWin32HandleKHR"):~PFN_vkGetMemoryWin32HandleKHR;
+    if (out.vkGetMemoryWin32HandleKHR != nil) { n = n + 1; }
+    out.vkGetMemoryWin32HandlePropertiesKHR = gdpa(device, "vkGetMemoryWin32HandlePropertiesKHR"):~PFN_vkGetMemoryWin32HandlePropertiesKHR;
+    if (out.vkGetMemoryWin32HandlePropertiesKHR != nil) { n = n + 1; }
+    out.vkImportSemaphoreWin32HandleKHR = gdpa(device, "vkImportSemaphoreWin32HandleKHR"):~PFN_vkImportSemaphoreWin32HandleKHR;
+    if (out.vkImportSemaphoreWin32HandleKHR != nil) { n = n + 1; }
+    out.vkGetSemaphoreWin32HandleKHR = gdpa(device, "vkGetSemaphoreWin32HandleKHR"):~PFN_vkGetSemaphoreWin32HandleKHR;
+    if (out.vkGetSemaphoreWin32HandleKHR != nil) { n = n + 1; }
     ret n;
 }
 

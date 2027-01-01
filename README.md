@@ -14,7 +14,9 @@ standard loader chain a consumer drives.
 > surface (1.0–1.3) plus a curated extension allowlist — surface, swapchain, the
 > xlib/wayland/win32/metal platform surfaces, debug_utils,
 > cooperative_matrix, shader_bfloat16, external_memory_fd,
-> external_semaphore_fd, and pci_bus_info — from a pinned `vk.xml`; the committed
+> external_semaphore_fd, pci_bus_info, external_memory_win32,
+> external_semaphore_win32, external_memory_dma_buf, and
+> queue_family_foreign — from a pinned `vk.xml`; the committed
 > `src/*.mach` are its output. Video and Vulkan SC are not generated. See [`tools/README.md`](tools/README.md).
 
 ```mach
