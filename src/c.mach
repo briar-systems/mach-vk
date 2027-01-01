@@ -1271,6 +1271,26 @@ pub var vkSubmitDebugUtilsMessageEXT: PFN_vkSubmitDebugUtilsMessageEXT = nil;
 pub def PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: fun(types.PhysicalDevice, *u32, *structs.CooperativeMatrixPropertiesKHR) i32;
 # loaded pointer for the instance-level command vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR
 pub var vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR: PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = nil;
+# the C type of the device-level command vkGetMemoryFdKHR
+#[convention("platform")]
+pub def PFN_vkGetMemoryFdKHR: fun(types.Device, *structs.MemoryGetFdInfoKHR, *i32) i32;
+# loaded pointer for the device-level command vkGetMemoryFdKHR
+pub var vkGetMemoryFdKHR: PFN_vkGetMemoryFdKHR = nil;
+# the C type of the device-level command vkGetMemoryFdPropertiesKHR
+#[convention("platform")]
+pub def PFN_vkGetMemoryFdPropertiesKHR: fun(types.Device, i32, i32, *structs.MemoryFdPropertiesKHR) i32;
+# loaded pointer for the device-level command vkGetMemoryFdPropertiesKHR
+pub var vkGetMemoryFdPropertiesKHR: PFN_vkGetMemoryFdPropertiesKHR = nil;
+# the C type of the device-level command vkImportSemaphoreFdKHR
+#[convention("platform")]
+pub def PFN_vkImportSemaphoreFdKHR: fun(types.Device, *structs.ImportSemaphoreFdInfoKHR) i32;
+# loaded pointer for the device-level command vkImportSemaphoreFdKHR
+pub var vkImportSemaphoreFdKHR: PFN_vkImportSemaphoreFdKHR = nil;
+# the C type of the device-level command vkGetSemaphoreFdKHR
+#[convention("platform")]
+pub def PFN_vkGetSemaphoreFdKHR: fun(types.Device, *structs.SemaphoreGetFdInfoKHR, *i32) i32;
+# loaded pointer for the device-level command vkGetSemaphoreFdKHR
+pub var vkGetSemaphoreFdKHR: PFN_vkGetSemaphoreFdKHR = nil;
 
 # resolve the instanceless global commands through the caller's bootstrap loader, passing a nil instance
 # ---
@@ -2009,6 +2029,14 @@ pub fun load_device(gdpa: GetDeviceProcAddr, device: ptr) i64 {
     if (vkCmdEndDebugUtilsLabelEXT != nil) { n = n + 1; }
     vkCmdInsertDebugUtilsLabelEXT = gdpa(device, "vkCmdInsertDebugUtilsLabelEXT"):~PFN_vkCmdInsertDebugUtilsLabelEXT;
     if (vkCmdInsertDebugUtilsLabelEXT != nil) { n = n + 1; }
+    vkGetMemoryFdKHR = gdpa(device, "vkGetMemoryFdKHR"):~PFN_vkGetMemoryFdKHR;
+    if (vkGetMemoryFdKHR != nil) { n = n + 1; }
+    vkGetMemoryFdPropertiesKHR = gdpa(device, "vkGetMemoryFdPropertiesKHR"):~PFN_vkGetMemoryFdPropertiesKHR;
+    if (vkGetMemoryFdPropertiesKHR != nil) { n = n + 1; }
+    vkImportSemaphoreFdKHR = gdpa(device, "vkImportSemaphoreFdKHR"):~PFN_vkImportSemaphoreFdKHR;
+    if (vkImportSemaphoreFdKHR != nil) { n = n + 1; }
+    vkGetSemaphoreFdKHR = gdpa(device, "vkGetSemaphoreFdKHR"):~PFN_vkGetSemaphoreFdKHR;
+    if (vkGetSemaphoreFdKHR != nil) { n = n + 1; }
     ret n;
 }
 
@@ -2216,6 +2244,10 @@ pub fun load_device(gdpa: GetDeviceProcAddr, device: ptr) i64 {
 # vkCmdBeginDebugUtilsLabelEXT:             resolved vkCmdBeginDebugUtilsLabelEXT or nil
 # vkCmdEndDebugUtilsLabelEXT:               resolved vkCmdEndDebugUtilsLabelEXT or nil
 # vkCmdInsertDebugUtilsLabelEXT:            resolved vkCmdInsertDebugUtilsLabelEXT or nil
+# vkGetMemoryFdKHR:                         resolved vkGetMemoryFdKHR or nil
+# vkGetMemoryFdPropertiesKHR:               resolved vkGetMemoryFdPropertiesKHR or nil
+# vkImportSemaphoreFdKHR:                   resolved vkImportSemaphoreFdKHR or nil
+# vkGetSemaphoreFdKHR:                      resolved vkGetSemaphoreFdKHR or nil
 pub rec DeviceDispatch {
     vkGetDeviceProcAddr:                      PFN_vkGetDeviceProcAddr;
     vkDestroyDevice:                          PFN_vkDestroyDevice;
@@ -2419,6 +2451,10 @@ pub rec DeviceDispatch {
     vkCmdBeginDebugUtilsLabelEXT:             PFN_vkCmdBeginDebugUtilsLabelEXT;
     vkCmdEndDebugUtilsLabelEXT:               PFN_vkCmdEndDebugUtilsLabelEXT;
     vkCmdInsertDebugUtilsLabelEXT:            PFN_vkCmdInsertDebugUtilsLabelEXT;
+    vkGetMemoryFdKHR:                         PFN_vkGetMemoryFdKHR;
+    vkGetMemoryFdPropertiesKHR:               PFN_vkGetMemoryFdPropertiesKHR;
+    vkImportSemaphoreFdKHR:                   PFN_vkImportSemaphoreFdKHR;
+    vkGetSemaphoreFdKHR:                      PFN_vkGetSemaphoreFdKHR;
 }
 
 # resolve the device-level commands through vkGetDeviceProcAddr, skipping the instance dispatch trampoline into a caller-owned table
@@ -2833,6 +2869,14 @@ pub fun load_device_into(out: *DeviceDispatch, gdpa: GetDeviceProcAddr, device: 
     if (out.vkCmdEndDebugUtilsLabelEXT != nil) { n = n + 1; }
     out.vkCmdInsertDebugUtilsLabelEXT = gdpa(device, "vkCmdInsertDebugUtilsLabelEXT"):~PFN_vkCmdInsertDebugUtilsLabelEXT;
     if (out.vkCmdInsertDebugUtilsLabelEXT != nil) { n = n + 1; }
+    out.vkGetMemoryFdKHR = gdpa(device, "vkGetMemoryFdKHR"):~PFN_vkGetMemoryFdKHR;
+    if (out.vkGetMemoryFdKHR != nil) { n = n + 1; }
+    out.vkGetMemoryFdPropertiesKHR = gdpa(device, "vkGetMemoryFdPropertiesKHR"):~PFN_vkGetMemoryFdPropertiesKHR;
+    if (out.vkGetMemoryFdPropertiesKHR != nil) { n = n + 1; }
+    out.vkImportSemaphoreFdKHR = gdpa(device, "vkImportSemaphoreFdKHR"):~PFN_vkImportSemaphoreFdKHR;
+    if (out.vkImportSemaphoreFdKHR != nil) { n = n + 1; }
+    out.vkGetSemaphoreFdKHR = gdpa(device, "vkGetSemaphoreFdKHR"):~PFN_vkGetSemaphoreFdKHR;
+    if (out.vkGetSemaphoreFdKHR != nil) { n = n + 1; }
     ret n;
 }
 

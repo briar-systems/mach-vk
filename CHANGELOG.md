@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `VK_KHR_external_memory_fd`: POSIX opaque-FD external memory export and property query bindings (`#84`).
+- `VK_KHR_external_semaphore_fd`: POSIX opaque-FD external semaphore export and import bindings (`#84`).
+- `VK_EXT_pci_bus_info`: `PhysicalDevicePCIBusInfoPropertiesEXT` and related constants for PCI device matching (`#84`).
+
 ## [0.14.0] - 2026-12-22
 
 ### Changed

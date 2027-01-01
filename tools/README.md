@@ -20,6 +20,9 @@ allowlist — the `EXTENSIONS` list at the top of `gen.py`:
 | `VK_EXT_debug_utils` | debug messengers, object names, and command labels |
 | `VK_KHR_cooperative_matrix` | the feature, and the query of the matrix sizes and types a device multiplies |
 | `VK_KHR_shader_bfloat16` | the features for bfloat16 in shaders, their dot products and cooperative matrices, and its component type |
+| `VK_KHR_external_memory_fd` | POSIX opaque-FD external memory export and property queries |
+| `VK_KHR_external_semaphore_fd` | POSIX opaque-FD external semaphore export and import |
+| `VK_EXT_pci_bus_info` | PCI domain, bus, device, and function properties for physical device matching |
 
 Widening the allowlist is the whole cost of adding an extension: append its name
 and regenerate. Video and Vulkan SC stay out of scope.

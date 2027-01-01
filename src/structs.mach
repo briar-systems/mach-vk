@@ -1509,6 +1509,29 @@ pub rec ExportMemoryAllocateInfo {
     handleTypes: u32;
 }
 
+# the VkImportMemoryFdInfoKHR structure
+pub rec ImportMemoryFdInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    handleType: i32;
+    fd:         i32;
+}
+
+# the VkMemoryFdPropertiesKHR structure
+pub rec MemoryFdPropertiesKHR {
+    sType:          i32;
+    pNext:          ptr;
+    memoryTypeBits: u32;
+}
+
+# the VkMemoryGetFdInfoKHR structure
+pub rec MemoryGetFdInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    memory:     types.DeviceMemory;
+    handleType: i32;
+}
+
 # the VkPhysicalDeviceExternalSemaphoreInfo structure
 pub rec PhysicalDeviceExternalSemaphoreInfo {
     sType:      i32;
@@ -1530,6 +1553,24 @@ pub rec ExportSemaphoreCreateInfo {
     sType:       i32;
     pNext:       ptr;
     handleTypes: u32;
+}
+
+# the VkImportSemaphoreFdInfoKHR structure
+pub rec ImportSemaphoreFdInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    semaphore:  types.Semaphore;
+    flags:      u32;
+    handleType: i32;
+    fd:         i32;
+}
+
+# the VkSemaphoreGetFdInfoKHR structure
+pub rec SemaphoreGetFdInfoKHR {
+    sType:      i32;
+    pNext:      ptr;
+    semaphore:  types.Semaphore;
+    handleType: i32;
 }
 
 # the VkPhysicalDeviceExternalFenceInfo structure
@@ -2369,6 +2410,16 @@ pub rec SemaphoreSignalInfo {
     pNext:     ptr;
     semaphore: types.Semaphore;
     value:     u64;
+}
+
+# the VkPhysicalDevicePCIBusInfoPropertiesEXT structure
+pub rec PhysicalDevicePCIBusInfoPropertiesEXT {
+    sType:       i32;
+    pNext:       ptr;
+    pciDomain:   u32;
+    pciBus:      u32;
+    pciDevice:   u32;
+    pciFunction: u32;
 }
 
 # the VkPhysicalDevice8BitStorageFeatures structure

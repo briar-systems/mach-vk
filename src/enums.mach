@@ -293,6 +293,8 @@ pub val EXT_DEBUG_UTILS_EXTENSION_NAME:                                         
 pub val EXT_DEBUG_UTILS_SPEC_VERSION:                                                                 u32 = 2;
 pub val EXT_METAL_SURFACE_EXTENSION_NAME:                                                             *u8 = "VK_EXT_metal_surface";
 pub val EXT_METAL_SURFACE_SPEC_VERSION:                                                               u32 = 1;
+pub val EXT_PCI_BUS_INFO_EXTENSION_NAME:                                                              *u8 = "VK_EXT_pci_bus_info";
+pub val EXT_PCI_BUS_INFO_SPEC_VERSION:                                                                u32 = 2;
 pub val FALSE:                                                                                        u32 = 0;
 pub val FENCE_CREATE_SIGNALED_BIT:                                                                    u32 = 0x00000001;
 pub val FENCE_IMPORT_TEMPORARY_BIT:                                                                   u32 = 0x00000001;
@@ -654,6 +656,10 @@ pub val INDEX_TYPE_UINT32:                                                      
 pub val INTERNAL_ALLOCATION_TYPE_EXECUTABLE:                                                          i32 = 0;
 pub val KHR_COOPERATIVE_MATRIX_EXTENSION_NAME:                                                        *u8 = "VK_KHR_cooperative_matrix";
 pub val KHR_COOPERATIVE_MATRIX_SPEC_VERSION:                                                          u32 = 2;
+pub val KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME:                                                        *u8 = "VK_KHR_external_memory_fd";
+pub val KHR_EXTERNAL_MEMORY_FD_SPEC_VERSION:                                                          u32 = 1;
+pub val KHR_EXTERNAL_SEMAPHORE_FD_EXTENSION_NAME:                                                     *u8 = "VK_KHR_external_semaphore_fd";
+pub val KHR_EXTERNAL_SEMAPHORE_FD_SPEC_VERSION:                                                       u32 = 1;
 pub val KHR_SHADER_BFLOAT16_EXTENSION_NAME:                                                           *u8 = "VK_KHR_shader_bfloat16";
 pub val KHR_SHADER_BFLOAT16_SPEC_VERSION:                                                             u32 = 1;
 pub val KHR_SURFACE_EXTENSION_NAME:                                                                   *u8 = "VK_KHR_surface";
@@ -1022,6 +1028,8 @@ pub val STRUCTURE_TYPE_IMAGE_STENCIL_USAGE_CREATE_INFO:                         
 pub val STRUCTURE_TYPE_IMAGE_SWAPCHAIN_CREATE_INFO_KHR:                                               i32 = 1000060008;
 pub val STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO:                                                        i32 = 15;
 pub val STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO:                                                  i32 = 1000117002;
+pub val STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR:                                                     i32 = 1000074000;
+pub val STRUCTURE_TYPE_IMPORT_SEMAPHORE_FD_INFO_KHR:                                                  i32 = 1000079000;
 pub val STRUCTURE_TYPE_INSTANCE_CREATE_INFO:                                                          i32 = 1;
 pub val STRUCTURE_TYPE_LOADER_DEVICE_CREATE_INFO:                                                     i32 = 48;
 pub val STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO:                                                   i32 = 47;
@@ -1032,6 +1040,8 @@ pub val STRUCTURE_TYPE_MEMORY_BARRIER:                                          
 pub val STRUCTURE_TYPE_MEMORY_BARRIER_2:                                                              i32 = 1000314000;
 pub val STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO:                                                i32 = 1000127001;
 pub val STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS:                                                 i32 = 1000127000;
+pub val STRUCTURE_TYPE_MEMORY_FD_PROPERTIES_KHR:                                                      i32 = 1000074001;
+pub val STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR:                                                        i32 = 1000074002;
 pub val STRUCTURE_TYPE_MEMORY_OPAQUE_CAPTURE_ADDRESS_ALLOCATE_INFO:                                   i32 = 1000257003;
 pub val STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2:                                                         i32 = 1000146003;
 pub val STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT:                                                 i32 = 1000217000;
@@ -1065,6 +1075,7 @@ pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_PROPERTIES:                
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2:                                           i32 = 1000059006;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_FEATURES:                                            i32 = 1000053001;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PROPERTIES:                                          i32 = 1000053002;
+pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_PCI_BUS_INFO_PROPERTIES_EXT:                                   i32 = 1000212000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CREATION_CACHE_CONTROL_FEATURES:                      i32 = 1000297000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_POINT_CLIPPING_PROPERTIES:                                     i32 = 1000117000;
 pub val STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_FEATURES:                                         i32 = 1000295000;
@@ -1142,6 +1153,7 @@ pub val STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_CREATE_INFO:                    
 pub val STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_IMAGE_FORMAT_PROPERTIES:                              i32 = 1000156005;
 pub val STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_INFO:                                                 i32 = 1000156001;
 pub val STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO:                                                         i32 = 9;
+pub val STRUCTURE_TYPE_SEMAPHORE_GET_FD_INFO_KHR:                                                     i32 = 1000079001;
 pub val STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO:                                                         i32 = 1000207005;
 pub val STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO:                                                         i32 = 1000314005;
 pub val STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO:                                                    i32 = 1000207002;
